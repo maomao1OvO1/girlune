@@ -1,0 +1,2710 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f3eb">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<title>Girlune · 经期记录</title>
+<style>
+  :root {
+    --page: #efe8dd;
+    --app: #f8f3eb;
+    --surface: #fffdf9;
+    --surface-soft: #fbf6ef;
+    --ink: #2f2925;
+    --ink-2: #5b4d43;
+    --muted: #75665a;
+    --line: #e8dccf;
+    --line-strong: #d9c8b7;
+    --accent: #9f5141;
+    --accent-deep: #83402f;
+    --accent-soft: #f4ddd3;
+    --accent-wash: #fcf1ea;
+    --danger: #963b2d;
+    --danger-wash: #fae9e2;
+    --sage: #4f6856;
+    --sage-soft: #eaf0e8;
+    --ivory: #fffaf4;
+    --shadow: 0 14px 36px rgba(83, 56, 36, .08);
+    --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    --serif: Georgia, "Times New Roman", "Songti SC", "STSong", serif;
+    /* Device safe areas: status bar / notch, side cutouts and gesture bar. env() is 0px when there is no inset. */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    background:
+      radial-gradient(900px 560px at 10% 6%, rgba(217, 169, 142, .24), transparent 64%),
+      radial-gradient(760px 620px at 92% 92%, rgba(167, 182, 154, .22), transparent 66%),
+      var(--page);
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  button:disabled { cursor: not-allowed; }
+  button:focus-visible, input:focus-visible {
+    outline: 3px solid rgba(159, 81, 65, .5);
+    outline-offset: 2px;
+  }
+  h1, h2, h3, p { margin: 0; }
+
+  /* ── Desktop stage ───────────────────────────────────────── */
+  .stage {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(36px, 7vw, 96px);
+    padding: 32px 24px;
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+  .side-copy {
+    width: 326px;
+    flex: 0 0 auto;
+    color: var(--ink);
+    padding-bottom: 18px;
+  }
+  .side-kicker {
+    margin: 0 0 16px;
+    color: var(--accent-deep);
+    font-size: 12.5px;
+    font-weight: 750;
+    letter-spacing: .15em;
+  }
+  .side-copy h1 {
+    margin: 0 0 18px;
+    font-family: var(--serif);
+    font-size: clamp(52px, 5.4vw, 68px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -.025em;
+  }
+  .side-copy .lead {
+    margin: 0 0 26px;
+    color: var(--ink-2);
+    font-size: 18px;
+    line-height: 1.85;
+  }
+  .side-points {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 13px;
+  }
+  .side-points li {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    color: var(--ink-2);
+    font-size: 15.5px;
+    line-height: 1.65;
+  }
+  .side-points i {
+    width: 7px;
+    height: 7px;
+    margin-top: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex: 0 0 auto;
+  }
+  .side-foot {
+    margin: 30px 0 0;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.7;
+  }
+
+  /* ── App frame ────────────────────────────────────────────── */
+  .app-frame {
+    width: min(100%, 438px);
+    height: min(900px, calc(100vh - 48px));
+    height: min(900px, calc(100dvh - 48px));
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border-radius: 40px;
+    border: 1px solid rgba(255, 255, 255, .75);
+    background: var(--app);
+    box-shadow:
+      0 34px 80px rgba(74, 48, 30, .18),
+      0 2px 0 rgba(255, 255, 255, .8) inset;
+  }
+  .topbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: calc(20px + var(--safe-top)) calc(22px + var(--safe-right)) 10px calc(22px + var(--safe-left));
+    background: var(--app);
+    z-index: 3;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand-mark {
+    display: block;
+    width: 52px; height: 52px;
+    flex: 0 0 auto;
+    border-radius: 16px;
+    object-fit: cover;
+    box-shadow: 0 8px 18px rgba(201, 85, 124, .22);
+  }
+  .brand-name { font-size: 20px; font-weight: 800; letter-spacing: .05em; line-height: 1.2; }
+  .brand-tag { margin-top: 2px; color: var(--muted); font-size: 12.5px; line-height: 1.4; white-space: nowrap; }
+  .privacy-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    flex: 0 0 auto;
+    padding: 7px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    background: rgba(255, 253, 249, .72);
+    font-size: 12.5px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .privacy-pill svg { width: 14px; height: 14px; }
+
+  .content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px calc(20px + var(--safe-right)) calc(126px + var(--safe-bottom)) calc(20px + var(--safe-left));
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .content::-webkit-scrollbar { display: none; }
+  .app-frame.has-undo .content { padding-bottom: calc(194px + var(--safe-bottom)); }
+  .view { display: none; animation: rise .26s ease both; }
+  .view.active { display: block; }
+  .view:focus { outline: none; }
+
+  /* ── Shared typography / buttons ──────────────────────────── */
+  .greeting { padding: 8px 3px 16px; }
+  .greeting-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+  .greeting-top .eyebrow { margin: 0; }
+  .nickname-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 253, 249, .74);
+    color: var(--accent-deep);
+    font-size: 14.5px;
+    font-weight: 680;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .nickname-btn:hover { background: var(--surface-soft); border-color: rgba(159, 81, 65, .38); }
+  .nickname-btn svg { width: 15px; height: 15px; flex: 0 0 auto; }
+  .eyebrow {
+    margin: 0 0 4px;
+    color: var(--accent-deep);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    line-height: 1.5;
+  }
+  .greeting h1, .page-title {
+    margin: 0;
+    font-size: 31px;
+    line-height: 1.32;
+    letter-spacing: -.01em;
+    font-weight: 780;
+  }
+  .greeting h1.is-long { font-size: 26px; line-height: 1.42; overflow-wrap: anywhere; }
+  .nickname-card {
+    margin-top: 12px;
+    padding: 17px 16px 15px;
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid rgba(159, 81, 65, .2);
+    box-shadow: 0 12px 28px rgba(120, 75, 50, .1);
+  }
+  .nickname-card h2 { margin: 0; font-size: 20px; font-weight: 760; line-height: 1.4; }
+  .nickname-hint { margin: 4px 0 12px; color: var(--muted); font-size: 14px; line-height: 1.65; }
+  .nickname-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .preset-chip {
+    min-height: 44px;
+    padding: 6px 15px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface-soft);
+    color: var(--ink-2);
+    font-size: 16px;
+    font-weight: 650;
+    line-height: 1.4;
+    white-space: nowrap;
+    transition: background .15s ease, border-color .15s ease, color .15s ease, transform .12s ease;
+  }
+  .preset-chip:active { transform: scale(.97); }
+  .preset-chip[aria-pressed="true"] {
+    border-color: rgba(159, 81, 65, .58);
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    font-weight: 760;
+    box-shadow: 0 0 0 1.5px rgba(159, 81, 65, .1);
+  }
+  .nickname-custom-label { display: block; margin: 13px 0 6px; color: var(--ink-2); font-size: 14px; font-weight: 650; line-height: 1.5; }
+  .nickname-input {
+    width: 100%;
+    min-height: 52px;
+    padding: 10px 15px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 15px;
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-size: 19px;
+    font-weight: 650;
+    line-height: 1.5;
+    outline: none;
+  }
+  .nickname-input::placeholder { color: #9c8c7e; opacity: 1; }
+  .nickname-input::selection { background: var(--accent-soft); color: var(--accent-deep); }
+  .nickname-input:focus { border-color: rgba(159, 81, 65, .55); background: var(--ivory); box-shadow: 0 0 0 3px rgba(159, 81, 65, .08); }
+  .nickname-card .panel-actions { display: flex; gap: 8px; margin-top: 13px; }
+  .nickname-card .panel-actions .btn { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 8px 10px; font-size: 16.5px; border-radius: 15px; }
+  .page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 3px 14px;
+  }
+  .today-btn {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink-2);
+    min-height: 44px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 650;
+    white-space: nowrap;
+    margin-bottom: 3px;
+  }
+  .today-btn:hover { background: var(--surface-soft); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid rgba(232, 220, 207, .9);
+    border-radius: 26px;
+    padding: 22px 20px;
+    box-shadow: var(--shadow);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 54px;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 17px;
+    cursor: pointer;
+    font-size: 17.5px;
+    font-weight: 720;
+    line-height: 1.35;
+    letter-spacing: .01em;
+    text-align: center;
+    transition: transform .15s ease, background .15s ease, box-shadow .15s ease;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn-primary { color: var(--ivory); background: var(--accent); box-shadow: 0 8px 18px rgba(159, 81, 65, .22); }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-deep); }
+  .btn-primary:disabled { opacity: .45; box-shadow: none; }
+  .btn-light { color: var(--accent-deep); background: var(--ivory); box-shadow: 0 8px 18px rgba(82, 38, 25, .14); }
+  .btn-light:hover { background: #fff; }
+  .btn-outline { color: var(--ink); background: var(--surface); border: 1.5px solid var(--line-strong); }
+  .btn-outline:hover { background: var(--surface-soft); }
+  .btn-ghost { color: var(--muted); background: transparent; box-shadow: none; min-height: 48px; font-size: 16.5px; font-weight: 650; }
+  .btn-ghost:hover { color: var(--ink-2); background: var(--surface-soft); }
+  .btn-danger { color: var(--danger); background: var(--danger-wash); border: 1px solid rgba(150, 59, 45, .24); box-shadow: none; }
+  .btn-danger:hover { background: #f6ddd4; }
+  .btn-block { width: 100%; }
+  .btn-small { min-height: 48px; padding: 10px 16px; border-radius: 15px; font-size: 16px; font-weight: 680; }
+
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 0;
+    background: transparent;
+    color: var(--accent-deep);
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.5;
+    border-radius: 12px;
+    text-decoration: underline;
+    text-decoration-color: rgba(159, 81, 65, .35);
+    text-underline-offset: 4px;
+  }
+  .link-btn:hover { background: var(--accent-wash); }
+  .helper-row { margin: 13px 0 0; text-align: center; }
+  .center-link { margin-top: 8px; text-align: center; }
+  .soft-foot {
+    margin: 18px 7px 4px;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.75;
+    text-align: center;
+  }
+
+  /* ── Home hero ────────────────────────────────────────────── */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 24px 23px 23px;
+    border-radius: 30px;
+    color: var(--ivory);
+    background: linear-gradient(138deg, #96493b 0%, #ad5a46 55%, #c98664 100%);
+    box-shadow: 0 18px 42px rgba(143, 73, 56, .24);
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    width: 210px; height: 210px;
+    right: -78px; top: -96px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 245, 235, .18);
+    box-shadow: 0 0 0 26px rgba(255, 245, 235, .045), 0 0 0 58px rgba(255, 245, 235, .035);
+    pointer-events: none;
+  }
+  .hero--soft {
+    color: var(--ink);
+    background: linear-gradient(140deg, #f7e9e1 0%, #fbf0e5 55%, #f7ede0 100%);
+    border: 1px solid #edd8ca;
+    box-shadow: 0 12px 32px rgba(120, 85, 58, .08);
+  }
+  .hero--soft::after { border-color: rgba(159, 81, 65, .11); box-shadow: 0 0 0 26px rgba(159, 81, 65, .035), 0 0 0 58px rgba(159, 81, 65, .025); }
+  .hero-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+  .hero-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    line-height: 1.5;
+    background: rgba(255, 248, 240, .18);
+    color: inherit;
+    white-space: nowrap;
+  }
+  .hero--soft .hero-pill { background: rgba(159, 81, 65, .11); color: var(--accent-deep); }
+  .hero-date { font-size: 13.5px; opacity: .88; white-space: nowrap; line-height: 1.5; }
+  .hero--soft .hero-date { color: var(--muted); opacity: 1; }
+  .hero-title {
+    position: relative; z-index: 1;
+    margin: 0;
+    font-size: 37px;
+    line-height: 1.24;
+    font-weight: 780;
+    letter-spacing: -.02em;
+  }
+  .hero-title strong { font-size: 54px; line-height: .95; font-weight: 800; letter-spacing: -.04em; margin: 0 2px; }
+  .hero--soft .hero-title { font-size: 35px; }
+  .hero-sub { position: relative; z-index: 1; margin: 10px 0 0; font-size: 16.5px; line-height: 1.72; opacity: .95; }
+  .hero--soft .hero-sub { color: var(--ink-2); opacity: 1; }
+  .hero-sub strong { color: var(--ink); font-weight: 750; }
+  .hero-predict {
+    position: relative; z-index: 1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 14px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(159, 81, 65, .16);
+  }
+  .predict-label { color: var(--muted); font-size: 14.5px; font-weight: 650; white-space: nowrap; line-height: 1.6; }
+  .predict-value { color: var(--ink); font-size: 20px; font-weight: 770; line-height: 1.45; }
+  .predict-value.is-muted { color: var(--ink-2); font-size: 18px; font-weight: 650; }
+  .hero-predict-note { position: relative; z-index: 1; margin: 6px 0 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.65; }
+  .hero-actions { position: relative; z-index: 1; margin-top: 19px; }
+
+  /* ── Choice panels (start confirm / end picker) ───────────── */
+  .action-card {
+    margin-top: 14px;
+    border-color: rgba(159, 81, 65, .22);
+    box-shadow: 0 14px 34px rgba(120, 75, 50, .1);
+  }
+  .action-card h2 {
+    margin: 4px 0 0;
+    font-size: 25px;
+    line-height: 1.48;
+    font-weight: 760;
+    letter-spacing: -.005em;
+  }
+  .action-card h2 strong { color: var(--accent-deep); font-weight: 800; }
+  .action-card .hint { margin: 8px 0 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.72; }
+  .panel-actions { margin-top: 18px; display: grid; gap: 8px; }
+  .quick-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+  .quick-dates.single { grid-template-columns: 1fr; }
+  .date-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 76px;
+    padding: 10px 8px;
+    border-radius: 18px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .date-choice span { font-size: 19px; line-height: 1.3; }
+  .date-choice small { font-size: 14px; color: var(--muted); font-weight: 600; line-height: 1.45; }
+  .date-choice[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    box-shadow: 0 0 0 2px rgba(159, 81, 65, .12);
+  }
+  .date-choice[aria-pressed="true"] small { color: var(--accent-deep); }
+
+  .round-btn {
+    width: 46px; height: 46px;
+    display: grid; place-items: center;
+    flex: 0 0 auto;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    background: var(--surface-soft);
+    color: var(--ink-2);
+    padding: 0;
+  }
+  .round-btn:hover:not(:disabled) { background: var(--surface); border-color: var(--line-strong); }
+  .round-btn:disabled { opacity: .32; cursor: not-allowed; }
+  .round-btn svg { width: 20px; height: 20px; }
+  .round-btn--small { width: 44px; height: 44px; border-radius: 13px; }
+  .mini-cal {
+    margin-top: 12px;
+    padding: 13px 10px 10px;
+    border-radius: 18px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+  }
+  .mini-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .mini-cal-title { font-size: 16.5px; font-weight: 750; line-height: 1.4; }
+  .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 1px 6px; }
+  .weekdays span { text-align: center; color: var(--muted); font-size: 13.5px; font-weight: 650; line-height: 1.5; }
+  .mini-cal .weekdays { padding-bottom: 4px; }
+  .mini-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 3px; }
+  .mini-day {
+    height: 44px; width: 100%;
+    display: grid; place-items: center;
+    border: 0; border-radius: 12px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 650;
+    padding: 0;
+  }
+  .mini-day:hover:not(:disabled) { background: #f4e8dc; }
+  .mini-day:disabled { color: #cbbeb1; cursor: not-allowed; }
+  .mini-day.is-selected { background: var(--accent); color: var(--ivory); font-weight: 760; }
+  .mini-day.is-today:not(.is-selected) { box-shadow: 0 0 0 1.5px var(--accent) inset; color: var(--accent-deep); }
+
+  .preview-box {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 17px;
+    background: var(--accent-wash);
+    border: 1px solid rgba(159, 81, 65, .13);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.78;
+  }
+  .preview-box.is-empty { background: var(--surface-soft); border-color: var(--line); color: var(--muted); }
+  .preview-box strong { font-weight: 770; }
+  .preview-line + .preview-line { margin-top: 2px; }
+  .preview-warn { margin-top: 6px; color: var(--accent-deep); font-size: 14.5px; line-height: 1.65; }
+
+  /* ── Optional daily feelings ──────────────────────────────── */
+  .feel-card { margin-top: 14px; }
+  .feel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+  .feel-card h2 { margin: 0; font-size: 22px; line-height: 1.35; font-weight: 770; }
+  .feel-sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .feel-group + .feel-group { margin-top: 17px; }
+  .feel-label { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 16.5px; font-weight: 720; color: var(--ink); line-height: 1.45; }
+  .feel-label small, .note-label small { color: var(--muted); font-size: 13.5px; font-weight: 500; }
+  .chips { display: grid; grid-template-columns: repeat(var(--chip-count, 3), minmax(0, 1fr)); gap: 8px; }
+  .chip {
+    width: 100%; min-width: 0;
+    min-height: 50px;
+    padding: 8px 6px;
+    border: 1.5px solid var(--line);
+    border-radius: 15px;
+    background: var(--surface-soft);
+    color: var(--ink-2);
+    font-size: 16.5px;
+    font-weight: 650;
+    line-height: 1.3;
+    white-space: nowrap;
+    transition: background .15s ease, border-color .15s ease, color .15s ease, transform .12s ease;
+  }
+  .chip:active { transform: scale(.97); }
+  .chip[aria-pressed="true"] {
+    color: var(--accent-deep);
+    border-color: rgba(159, 81, 65, .55);
+    background: var(--accent-soft);
+    font-weight: 770;
+    box-shadow: 0 0 0 1.5px rgba(159, 81, 65, .12);
+  }
+  .note-label { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 16.5px; font-weight: 720; color: var(--ink); line-height: 1.45; }
+  .note-wrap { position: relative; }
+  .note-input {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 62px 12px 15px;
+    border: 1.5px solid var(--line);
+    border-radius: 15px;
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-size: 16.5px;
+    line-height: 1.5;
+    outline: none;
+  }
+  .note-input::placeholder { color: #9c8c7e; opacity: 1; }
+  .note-input:focus { border-color: rgba(159, 81, 65, .55); background: var(--ivory); box-shadow: 0 0 0 3px rgba(159, 81, 65, .08); }
+  .note-count { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 13px; pointer-events: none; line-height: 1; }
+
+  /* ── Main calendar ────────────────────────────────────────── */
+  .calendar-card { padding: 18px 15px 15px; }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .cal-month { font-size: 21px; font-weight: 780; text-align: center; line-height: 1.35; letter-spacing: -.01em; }
+  .cal-sub { color: var(--muted); font-size: 13.5px; text-align: center; margin-top: 2px; line-height: 1.45; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; }
+  .day {
+    position: relative;
+    height: 48px; width: 100%;
+    display: grid; place-items: center;
+    border: 0; border-radius: 15px;
+    padding: 0;
+    color: var(--ink-2);
+    background: transparent;
+    font-size: 18px;
+    font-weight: 620;
+    line-height: 1;
+    transition: background .15s ease, color .15s ease, transform .12s ease;
+  }
+  .day:hover { background: var(--surface-soft); }
+  .day:active { transform: scale(.94); }
+  .day.empty { cursor: default; }
+  .day.empty:hover { background: transparent; }
+  .day.is-period { background: var(--accent); color: var(--ivory); font-weight: 760; box-shadow: 0 5px 12px rgba(159, 81, 65, .2); }
+  .day.is-period:hover { background: var(--accent-deep); }
+  .day.is-period.is-today { outline: 2px solid var(--ivory); outline-offset: -4px; box-shadow: 0 5px 12px rgba(159, 81, 65, .2); }
+  .day.is-predicted { color: var(--accent-deep); background: var(--accent-wash); border: 1.5px dashed var(--accent); font-weight: 700; }
+  .day.is-today:not(.is-period) { outline: 2px solid var(--accent); outline-offset: -2px; color: var(--ink); font-weight: 780; }
+  .day.is-selected:not(.is-period) { background: var(--accent-soft); box-shadow: 0 0 0 1.5px rgba(159, 81, 65, .35) inset; }
+  .day.is-period.is-selected { background: var(--accent-deep); box-shadow: 0 0 0 3px rgba(159, 81, 65, .3), 0 5px 12px rgba(159, 81, 65, .2); }
+  .day-today-mark { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: 0; }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 13px 4px 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.5; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 13px; height: 13px; border-radius: 4px; display: inline-block; flex: 0 0 auto; }
+  .legend .lg-period { background: var(--accent); }
+  .legend .lg-predicted { background: var(--accent-wash); border: 1.5px dashed var(--accent); }
+  .legend .lg-today { border: 2px solid var(--accent); background: transparent; }
+  .cal-note { margin: 10px 4px 0; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+  .cal-foot { margin-top: 11px; padding-top: 8px; border-top: 1px solid var(--line); text-align: center; }
+
+  /* ── Selected day / editor ────────────────────────────────── */
+  .day-card { margin-top: 14px; }
+  .day-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .day-date { font-size: 23px; font-weight: 780; line-height: 1.4; letter-spacing: -.01em; }
+  .day-status {
+    display: inline-flex;
+    margin-top: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--accent-deep);
+    background: var(--accent-wash);
+  }
+  .day-status.plain { color: var(--sage); background: var(--sage-soft); }
+  .day-desc { margin: 12px 0 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.78; }
+  .day-desc strong { color: var(--ink); font-weight: 730; }
+  .day-divider { height: 1px; background: var(--line); margin: 18px 0 17px; border: 0; }
+  .day-feel-head { margin-bottom: 15px; }
+  .day-feel-head h3 { margin: 0; font-size: 20px; font-weight: 770; line-height: 1.4; }
+  .day-feel-head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .day-actions { margin-top: 18px; }
+
+  .editor-title { margin: 2px 0 0; font-size: 25px; font-weight: 780; line-height: 1.4; }
+  .editor-lead { margin: 7px 0 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.72; }
+  .editor-fields { display: grid; gap: 10px; margin-top: 16px; }
+  .date-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 68px;
+    padding: 12px 14px 12px 16px;
+    border-radius: 17px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface-soft);
+    text-align: left;
+    color: var(--ink);
+  }
+  .date-field:hover:not(:disabled) { border-color: rgba(159, 81, 65, .42); }
+  .date-field:disabled { opacity: .58; }
+  .date-field[aria-expanded="true"] { border-color: var(--accent); background: var(--accent-wash); }
+  .df-label { display: block; color: var(--muted); font-size: 14px; font-weight: 650; line-height: 1.45; }
+  .df-value { display: block; margin-top: 2px; font-size: 18px; font-weight: 730; line-height: 1.4; color: var(--ink); }
+  .df-value.is-empty { color: var(--muted); font-weight: 600; }
+  .df-icon { flex: 0 0 auto; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; background: var(--accent-soft); color: var(--accent-deep); }
+  .df-icon svg { width: 19px; height: 19px; }
+  .choice-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 52px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    border-radius: 15px;
+    border: 1.5px dashed var(--line-strong);
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 15.5px;
+    font-weight: 650;
+    line-height: 1.5;
+    text-align: left;
+  }
+  .choice-toggle:hover { background: var(--surface-soft); }
+  .choice-toggle[aria-pressed="true"] { border-style: solid; border-color: rgba(159, 81, 65, .45); background: var(--accent-wash); color: var(--accent-deep); }
+  .choice-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid currentColor; display: grid; place-items: center; flex: 0 0 auto; }
+  .choice-toggle[aria-pressed="true"] .choice-dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+  .editor-hint { margin: 10px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.65; }
+  .date-picker {
+    margin-top: 12px;
+    padding: 13px 10px 10px;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+  }
+  .picker-title { margin: 0 0 2px; text-align: center; font-size: 16px; font-weight: 730; color: var(--ink); line-height: 1.5; }
+  .picker-help { margin: 0 0 7px; text-align: center; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+  .form-error {
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    background: var(--danger-wash);
+    border: 1px solid rgba(150, 59, 45, .25);
+    color: var(--danger);
+    font-size: 15.5px;
+    font-weight: 650;
+    line-height: 1.65;
+  }
+  .editor-danger-zone { margin-top: 14px; padding-top: 11px; border-top: 1px solid var(--line); text-align: center; }
+  .link-danger {
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--danger);
+    font-size: 15.5px;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: rgba(150, 59, 45, .35);
+  }
+  .link-danger:hover { background: var(--danger-wash); }
+
+  /* ── Review ───────────────────────────────────────────────── */
+  .empty-card { padding: 38px 24px 36px; text-align: center; }
+  .empty-icon { width: 64px; height: 64px; margin: 0 auto 16px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent-deep); }
+  .empty-icon svg { width: 29px; height: 29px; }
+  .empty-card h2 { font-size: 24px; font-weight: 770; line-height: 1.4; }
+  .empty-card p { margin: 8px auto 0; max-width: 280px; color: var(--ink-2); font-size: 16px; line-height: 1.8; }
+
+  .review-summary { padding: 22px 20px; }
+  .review-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .review-head h2 { font-size: 21px; font-weight: 770; line-height: 1.4; }
+  .count-pill { flex: 0 0 auto; padding: 4px 11px; border-radius: 999px; background: var(--accent-wash); color: var(--accent-deep); font-size: 14px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .stat { min-width: 0; padding: 15px 14px 14px; border-radius: 18px; background: var(--surface-soft); border: 1px solid var(--line); }
+  .stat-label { color: var(--muted); font-size: 14px; font-weight: 650; line-height: 1.5; }
+  .stat-big { margin: 6px 0 0; font-size: 29px; line-height: 1.2; font-weight: 780; letter-spacing: -.02em; color: var(--ink); }
+  .stat-big small { font-size: 15px; font-weight: 650; color: var(--ink-2); margin-left: 2px; }
+  .stat-big.is-muted { font-size: 21px; line-height: 1.45; letter-spacing: 0; color: var(--ink-2); font-weight: 700; margin-top: 5px; }
+  .stat-note { margin: 6px 0 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.58; }
+  .stat-extra { margin: 8px 0 0; color: var(--accent-deep); font-size: 13.5px; line-height: 1.6; }
+  .predict-box { margin-top: 15px; padding: 16px 16px 15px; border-radius: 19px; background: var(--accent-wash); border: 1px solid rgba(159, 81, 65, .14); }
+  .predict-eyebrow { color: var(--accent-deep); font-size: 14px; font-weight: 700; letter-spacing: .02em; line-height: 1.5; }
+  .predict-headline { margin: 5px 0 0; color: var(--ink); font-size: 23px; font-weight: 780; line-height: 1.42; }
+  .predict-headline.is-muted { font-size: 20px; color: var(--ink-2); font-weight: 720; }
+  .predict-text { margin: 6px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.72; }
+  .predict-disclaimer { margin: 11px 0 0; padding-top: 10px; border-top: 1px solid rgba(159, 81, 65, .14); color: var(--muted); font-size: 13.5px; line-height: 1.68; }
+
+  .list-card, .tools-card { margin-top: 14px; padding: 21px 20px; }
+  .list-head h2, .tools-card h2 { font-size: 21px; font-weight: 770; line-height: 1.45; }
+  .list-sub, .tools-sub { margin: 3px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+  .period-list { margin-top: 5px; display: grid; }
+  .period-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .period-row:first-child { border-top: 0; margin-top: 6px; }
+  .period-row:last-child { padding-bottom: 2px; }
+  .period-range { color: var(--ink); font-size: 17.5px; font-weight: 720; line-height: 1.5; }
+  .period-sub { margin-top: 3px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .period-days { flex: 0 0 auto; padding: 4px 11px; border-radius: 999px; background: var(--accent-wash); color: var(--accent-deep); font-size: 14.5px; font-weight: 730; line-height: 1.55; white-space: nowrap; }
+  .period-days.is-open { background: var(--sage-soft); color: var(--sage); }
+
+  .tools-sub { margin-bottom: 14px; }
+  .data-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .data-actions .btn { min-height: 50px; padding: 10px 12px; font-size: 16.5px; border-radius: 15px; }
+  .tools-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; margin-top: 15px; padding-top: 13px; border-top: 1px solid var(--line); }
+  .privacy-note { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.75; display: flex; gap: 7px; align-items: flex-start; }
+  .privacy-note svg { width: 15px; height: 15px; flex: 0 0 auto; margin-top: 3px; color: var(--sage); }
+
+  /* ── Bottom navigation ────────────────────────────────────── */
+  .tabbar {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 8px calc(18px + var(--safe-right)) calc(9px + var(--safe-bottom)) calc(18px + var(--safe-left));
+    background: rgba(255, 253, 249, .94);
+    border-top: 1px solid rgba(232, 220, 207, .92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    z-index: 6;
+  }
+  .tab {
+    position: relative;
+    min-height: 58px;
+    border: 0;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.4;
+    border-radius: 17px;
+    padding: 0;
+    transition: color .16s ease, background .16s ease;
+  }
+  .tab svg { width: 24px; height: 24px; stroke-width: 1.8; }
+  .tab.active { color: var(--accent-deep); }
+  .tab.active::before {
+    content: "";
+    position: absolute;
+    top: 5px; left: 50%;
+    transform: translateX(-50%);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    opacity: .78;
+    z-index: -1;
+  }
+  .tab span { position: relative; z-index: 1; }
+
+  /* ── Undo bar & toast ─────────────────────────────────────── */
+  .undo-bar {
+    position: absolute;
+    left: calc(14px + var(--safe-left));
+    right: calc(14px + var(--safe-right));
+    bottom: calc(84px + var(--safe-bottom));
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 9px 9px 17px;
+    border-radius: 20px;
+    background: rgba(47, 41, 37, .97);
+    color: var(--ivory);
+    box-shadow: 0 14px 34px rgba(40, 25, 15, .28);
+    animation: undoIn .22s ease both;
+  }
+  .undo-text { flex: 1 1 auto; min-width: 0; font-size: 14.5px; line-height: 1.5; font-weight: 550; }
+  .undo-btn { flex: 0 0 auto; min-height: 44px; padding: 6px 15px; border: 0; border-radius: 13px; background: var(--ivory); color: var(--accent-deep); font-size: 16px; font-weight: 760; line-height: 1.3; }
+  .undo-close { flex: 0 0 auto; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: rgba(255, 250, 244, .78); font-size: 25px; line-height: 1; font-weight: 400; }
+  .undo-close:hover { background: rgba(255, 250, 244, .1); }
+
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: calc(156px + var(--safe-bottom));
+    z-index: 20;
+    transform: translate(-50%, 10px);
+    max-width: calc(100% - 36px);
+    width: max-content;
+    padding: 10px 17px;
+    border-radius: 17px;
+    background: rgba(47, 41, 37, .95);
+    color: var(--ivory);
+    font-size: 14.5px;
+    line-height: 1.55;
+    text-align: center;
+    box-shadow: 0 10px 26px rgba(40, 25, 15, .22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ── Confirm dialog ───────────────────────────────────────── */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(22px + var(--safe-top)) calc(22px + var(--safe-right)) calc(22px + var(--safe-bottom)) calc(22px + var(--safe-left));
+    background: rgba(45, 34, 26, .46);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    animation: fade .18s ease both;
+  }
+  .modal {
+    width: min(100%, 380px);
+    padding: 25px 22px 22px;
+    border-radius: 27px;
+    background: var(--surface);
+    box-shadow: 0 24px 70px rgba(40, 25, 15, .3);
+    animation: modalIn .22s cubic-bezier(.2, .8, .2, 1) both;
+  }
+  .modal h2 { margin: 0; font-size: 24px; line-height: 1.4; font-weight: 780; }
+  .modal-body { margin-top: 10px; color: var(--ink-2); font-size: 16px; line-height: 1.8; }
+  .modal-body p + p { margin-top: 6px; }
+  .modal-actions { display: grid; gap: 9px; margin-top: 20px; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes undoIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes modalIn { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 900px) {
+    .side-copy { display: none; }
+    .stage { padding: 0; gap: 0; align-items: stretch; max-width: none; }
+    .app-frame {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      max-height: none;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+  @media (max-width: 380px) {
+    .topbar { padding-left: calc(18px + var(--safe-left)); padding-right: calc(18px + var(--safe-right)); }
+    .content { padding-left: calc(16px + var(--safe-left)); padding-right: calc(16px + var(--safe-right)); }
+    .hero { padding-left: 19px; padding-right: 19px; border-radius: 27px; }
+    .hero-title { font-size: 34px; }
+    .hero-title strong { font-size: 49px; }
+    .hero--soft .hero-title { font-size: 32px; }
+    .card { padding-left: 18px; padding-right: 18px; border-radius: 24px; }
+    .calendar-card { padding-left: 13px; padding-right: 13px; }
+    .action-card h2 { font-size: 23px; }
+    .chip { font-size: 16px; }
+    .day-date { font-size: 21.5px; }
+    .day { height: 46px; font-size: 17.5px; }
+    .stat { padding-left: 12px; padding-right: 12px; }
+    .stat-big { font-size: 27px; }
+    .predict-headline { font-size: 21.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.3h.01M12 17.3h.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-today" viewBox="0 0 24 24"><path d="M12 20.5c3.8-1.5 7-4.8 7-9.2A6.8 6.8 0 0 0 12 4.5a6.8 6.8 0 0 0-7 6.8c0 4.4 3.2 7.7 7 9.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8.5v4l2.6 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19.5h16M6.5 16V10M11 16V5.5M15.5 16v-4M20 16V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m4.5 19.5.7-4.2L16.4 4.1a1.8 1.8 0 0 1 2.5 0l1 1a1.8 1.8 0 0 1 0 2.5L8.7 18.8l-4.2.7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m14.5 6.2 3.3 3.3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  </defs>
+</svg>
+
+<div class="stage">
+  <aside class="side-copy" aria-hidden="true">
+    <p class="side-kicker">FOR MOM · 经期记录原型</p>
+    <h1>Girlune</h1>
+    <p class="lead">不管几岁，都是女孩。<br>只留下最需要的：<br>记下第一天，选好最后一天。<br>其余交给 Girlune。</p>
+    <ul class="side-points">
+      <li><i></i><span>今天一张大卡，现在怎样一眼看清</span></li>
+      <li><i></i><span>月历直接看，点哪天就改哪天</span></li>
+      <li><i></i><span>经量、不舒服可不记，不预填</span></li>
+      <li><i></i><span>记录太少就直说，不编一个预测</span></li>
+    </ul>
+    <p class="side-foot">GIRLUNE 原型 · MIT 开源<br>无广告、无社区、无会员、无账号</p>
+  </aside>
+
+  <div class="app-frame" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-mark" src="icon.svg" width="52" height="52" alt="Girlune 粉色图标">
+        <div>
+          <div class="brand-name">GIRLUNE</div>
+          <div class="brand-tag">不管几岁，都是女孩</div>
+        </div>
+      </div>
+      <div class="privacy-pill" title="数据只保存在这台设备上，不会上传">
+        <svg aria-hidden="true"><use href="#i-lock"></use></svg>
+        <span>仅本机保存</span>
+      </div>
+    </header>
+
+    <main class="content" id="content">
+      <!-- TODAY -->
+      <section class="view active" id="view-today" aria-labelledby="hello-line">
+        <div class="greeting">
+          <div class="greeting-top">
+            <p class="eyebrow" id="today-line"></p>
+            <button class="nickname-btn" id="edit-nickname-btn" type="button" data-action="edit-nickname" aria-expanded="false">
+              <svg aria-hidden="true"><use href="#i-pencil"></use></svg>
+              <span>改称呼</span>
+            </button>
+          </div>
+          <h1 id="hello-line">你好，___</h1>
+          <div id="nickname-editor"></div>
+        </div>
+        <section class="hero hero--soft" id="hero" aria-live="polite"></section>
+        <div id="today-actions"></div>
+        <div id="today-feel"></div>
+        <div id="today-helper"></div>
+        <p class="soft-foot">预测只是按以前的记录估个大概，只作参考；不能用于避孕，也不能代替医生诊断。</p>
+      </section>
+
+      <!-- CALENDAR -->
+      <section class="view" id="view-calendar" aria-labelledby="calendar-title">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">月历</p>
+            <h1 class="page-title" id="calendar-title">日历</h1>
+          </div>
+          <button class="today-btn" id="cal-today" type="button" data-action="cal-today">回到今天</button>
+        </div>
+        <section class="card calendar-card" aria-label="经期月历">
+          <div class="cal-head">
+            <button class="round-btn" id="cal-prev" type="button" data-action="cal-prev" aria-label="上个月">
+              <svg aria-hidden="true"><use href="#i-chev-left"></use></svg>
+            </button>
+            <div>
+              <div class="cal-month" id="cal-month"></div>
+              <div class="cal-sub">点一天，看看或记下那天</div>
+            </div>
+            <button class="round-btn" id="cal-next" type="button" data-action="cal-next" aria-label="下个月">
+              <svg aria-hidden="true"><use href="#i-chev-right"></use></svg>
+            </button>
+          </div>
+          <div class="weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div class="cal-grid" id="cal-grid"></div>
+          <div class="legend" aria-hidden="true">
+            <span><i class="lg-period"></i>已记经期</span>
+            <span><i class="lg-predicted"></i>预计开始</span>
+            <span><i class="lg-today"></i>今天</span>
+          </div>
+          <p class="cal-note" id="cal-note" hidden></p>
+          <div class="cal-foot">
+            <button class="link-btn" type="button" data-action="backfill-add">＋ 补记一次经期</button>
+          </div>
+        </section>
+        <section class="card day-card" id="day-card" aria-live="polite"></section>
+      </section>
+
+      <!-- REVIEW -->
+      <section class="view" id="view-review" aria-labelledby="review-title">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">回顾</p>
+            <h1 class="page-title" id="review-title">每一次，都在这里</h1>
+          </div>
+        </div>
+        <div id="review-body"></div>
+      </section>
+    </main>
+
+    <div class="undo-bar" id="undo-bar" role="status" aria-live="polite" hidden>
+      <span class="undo-text" id="undo-text"></span>
+      <button class="undo-btn" id="undo-btn" type="button" data-action="undo">撤销</button>
+      <button class="undo-close" type="button" data-action="undo-close" aria-label="关闭这条提示">×</button>
+    </div>
+
+    <nav class="tabbar" aria-label="主导航">
+      <button class="tab active" type="button" data-view="today" aria-current="page">
+        <svg aria-hidden="true"><use href="#i-today"></use></svg>
+        <span>今天</span>
+      </button>
+      <button class="tab" type="button" data-view="calendar">
+        <svg aria-hidden="true"><use href="#i-calendar"></use></svg>
+        <span>日历</span>
+      </button>
+      <button class="tab" type="button" data-view="review">
+        <svg aria-hidden="true"><use href="#i-chart"></use></svg>
+        <span>回顾</span>
+      </button>
+    </nav>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-body">
+    <h2 id="modal-title"></h2>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-block" id="modal-cancel" type="button" data-action="modal-cancel"></button>
+      <button class="btn btn-danger btn-block" id="modal-confirm" type="button" data-action="modal-confirm"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const KEY = "girlune-app-v3";
+  const PREFS_KEY = "girlune-prefs-v1";
+  const DEFAULT_NICKNAME = "___";
+  const NICKNAME_MAX = 8;
+  const NICKNAME_PRESETS = ["妈妈", "姐姐", "阿姨", "美女", "小仙女"];
+  const FLOW_LABELS = { light: "少", medium: "中等", heavy: "较多" };
+  const PAIN_LABELS = { none: "不痛", mild: "轻微", moderate: "明显", severe: "很痛" };
+  const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+  const VIEWS = ["today", "calendar", "review"];
+  const FAR_FUTURE = "9999-12-31";
+
+  const $ = (sel) => document.querySelector(sel);
+  const els = {
+    app: $("#app"),
+    content: $("#content"),
+    helloLine: $("#hello-line"),
+    todayLine: $("#today-line"),
+    editNicknameBtn: $("#edit-nickname-btn"),
+    nicknameEditor: $("#nickname-editor"),
+    hero: $("#hero"),
+    todayActions: $("#today-actions"),
+    todayFeel: $("#today-feel"),
+    todayHelper: $("#today-helper"),
+    calMonth: $("#cal-month"),
+    calGrid: $("#cal-grid"),
+    calNote: $("#cal-note"),
+    dayCard: $("#day-card"),
+    reviewBody: $("#review-body"),
+    undoBar: $("#undo-bar"),
+    undoText: $("#undo-text"),
+    toast: $("#toast"),
+    modalBackdrop: $("#modal-backdrop"),
+    modalTitle: $("#modal-title"),
+    modalBody: $("#modal-body"),
+    modalCancel: $("#modal-cancel"),
+    modalConfirm: $("#modal-confirm")
+  };
+
+  // ── Dates (local calendar days, encoded as YYYY-MM-DD) ─────
+  const pad = (n) => String(n).padStart(2, "0");
+  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parse = (s) => {
+    const [y, m, d] = s.split("-").map(Number);
+    return new Date(y, m - 1, d, 12);
+  };
+  const toUTC = (s) => {
+    const [y, m, d] = s.split("-").map(Number);
+    return Date.UTC(y, m - 1, d);
+  };
+  const addDays = (s, n) => {
+    const d = new Date(toUTC(s) + n * 86400000);
+    return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+  };
+  const diffDays = (a, b) => Math.round((toUTC(b) - toUTC(a)) / 86400000);
+  const validDate = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && iso(parse(s)) === s;
+  const monthStart = (s) => s.slice(0, 8) + "01";
+  const addMonths = (month, delta) => {
+    const [y, m] = month.split("-").map(Number);
+    const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+    return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-01`;
+  };
+  const monthTitle = (month) => {
+    const [y, m] = month.split("-").map(Number);
+    return `${y}年${m}月`;
+  };
+  const daysInMonth = (month) => {
+    const [y, m] = month.split("-").map(Number);
+    return new Date(Date.UTC(y, m, 0)).getUTCDate();
+  };
+  const mondayIndex = (s) => (parse(s).getDay() + 6) % 7;
+
+  let today = iso(new Date());
+  let selectedDate = today;
+  let calMonth = monthStart(today);
+  let currentView = "today";
+  const hashView = location.hash.replace("#", "");
+  if (VIEWS.includes(hashView)) currentView = hashView;
+
+  let toastTimer = null;
+  let modalState = null;
+  let lastFocused = null;
+  let noteSession = null;
+
+  const ui = {
+    todayMode: "normal", // normal | confirm-start | end
+    endDraft: "",
+    endCalOpen: false,
+    endCalMonth: monthStart(today),
+    editor: null,
+    nicknameEdit: false
+  };
+
+  // ── Formatting / escaping ──────────────────────────────────
+  function formatMD(s) {
+    const d = parse(s);
+    return `${d.getMonth() + 1}月${d.getDate()}日`;
+  }
+  function formatLong(s) {
+    return `${formatMD(s)} · ${WEEKDAYS[parse(s).getDay()]}`;
+  }
+  function formatYearMD(s) {
+    const d = parse(s);
+    const y = d.getFullYear() === parse(today).getFullYear() ? "" : `${d.getFullYear()}年`;
+    return `${y}${d.getMonth() + 1}月${d.getDate()}日`;
+  }
+  function formatSmartRange(start, end) {
+    const a = parse(start), b = parse(end);
+    if (a.getFullYear() === b.getFullYear()) {
+      const y = a.getFullYear() === parse(today).getFullYear() ? "" : `${a.getFullYear()}年`;
+      return `${y}${a.getMonth() + 1}月${a.getDate()}日 — ${b.getMonth() + 1}月${b.getDate()}日`;
+    }
+    return `${a.getFullYear()}年${a.getMonth() + 1}月${a.getDate()}日 — ${b.getFullYear()}年${b.getMonth() + 1}月${b.getDate()}日`;
+  }
+  function endDayLabel(s) {
+    const yesterday = addDays(today, -1);
+    if (s === today) return `今天（${formatMD(s)}）`;
+    if (s === yesterday) return `昨天（${formatMD(s)}）`;
+    return `${formatMD(s)} · ${WEEKDAYS[parse(s).getDay()]}`;
+  }
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function cloneState(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  // ── State: only periods and explicitly chosen daily details ─
+  function emptyState() {
+    return { version: 3, periods: [], logs: {} };
+  }
+  function rangesOverlap(aStart, aEnd, bStart, bEnd) {
+    const aE = aEnd || FAR_FUTURE;
+    const bE = bEnd || FAR_FUTURE;
+    return aStart <= bE && bStart <= aE;
+  }
+  function sanitizeState(raw) {
+    const out = emptyState();
+    if (!raw || typeof raw !== "object" || raw.version !== 3) return out;
+    let hasOpen = false;
+    const rawPeriods = Array.isArray(raw.periods) ? raw.periods : [];
+    rawPeriods.forEach((p, idx) => {
+      if (!p || !validDate(p.start) || p.start > today) return;
+      let end = null;
+      if (p.end != null) {
+        if (!validDate(p.end) || p.end < p.start || p.end > today) return;
+        end = p.end;
+      } else {
+        if (hasOpen) return;
+        hasOpen = true;
+      }
+      if (out.periods.some((q) => q.start === p.start || rangesOverlap(p.start, end, q.start, q.end))) return;
+      const id = typeof p.id === "string" && p.id ? p.id : `p-${p.start}-${idx + 1}`;
+      out.periods.push({ id, start: p.start, end });
+    });
+    out.periods.sort((a, b) => a.start.localeCompare(b.start));
+    const rawLogs = raw.logs && typeof raw.logs === "object" ? raw.logs : {};
+    Object.keys(rawLogs).forEach((d) => {
+      if (!validDate(d) || d > today) return;
+      const l = rawLogs[d];
+      if (!l || typeof l !== "object") return;
+      const clean = {};
+      if (FLOW_LABELS[l.flow]) clean.flow = l.flow;
+      if (PAIN_LABELS[l.pain]) clean.pain = l.pain;
+      if (typeof l.note === "string" && l.note.trim() !== "") clean.note = l.note.slice(0, 60);
+      if (Object.keys(clean).length) out.logs[d] = clean;
+    });
+    return out;
+  }
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return emptyState();
+      return sanitizeState(JSON.parse(raw));
+    } catch (err) {
+      return emptyState();
+    }
+  }
+  let state = loadState();
+
+  // ── Greeting name (a local preference, separate from period records) ──
+  function normalizeNickname(raw) {
+    const text = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
+    return Array.from(text).slice(0, NICKNAME_MAX).join("");
+  }
+  function loadNickname() {
+    try {
+      const raw = localStorage.getItem(PREFS_KEY);
+      if (!raw) return DEFAULT_NICKNAME;
+      const saved = normalizeNickname(JSON.parse(raw).nickname);
+      return saved || DEFAULT_NICKNAME;
+    } catch (err) {
+      return DEFAULT_NICKNAME;
+    }
+  }
+  function persistNickname(value) {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ nickname: value }));
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+  let nickname = loadNickname();
+
+  function pruneLogs() {
+    const clean = {};
+    Object.keys(state.logs || {}).forEach((d) => {
+      if (!validDate(d) || d > today || !periodForDate(d)) return;
+      const l = state.logs[d] || {};
+      const entry = {};
+      if (FLOW_LABELS[l.flow]) entry.flow = l.flow;
+      if (PAIN_LABELS[l.pain]) entry.pain = l.pain;
+      if (typeof l.note === "string" && l.note.trim() !== "") entry.note = l.note.slice(0, 60);
+      if (Object.keys(entry).length) clean[d] = entry;
+    });
+    state.logs = clean;
+  }
+  pruneLogs();
+
+  function saveState() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      return true;
+    } catch (err) {
+      showToast("没能保存到这台设备，请检查存储空间或浏览器设置");
+      return false;
+    }
+  }
+  function resetTransient() {
+    ui.todayMode = "normal";
+    ui.endDraft = "";
+    ui.endCalOpen = false;
+    ui.endCalMonth = monthStart(today);
+    ui.editor = null;
+    ui.nicknameEdit = false;
+    noteSession = null;
+    clearToast();
+  }
+
+  // ── Derived facts ──────────────────────────────────────────
+  function sortedPeriods() {
+    return [...state.periods].sort((a, b) => a.start.localeCompare(b.start));
+  }
+  function sortedDescending() {
+    return [...sortedPeriods()].reverse();
+  }
+  function openPeriod() {
+    return sortedPeriods().find((p) => !p.end && p.start <= today) || null;
+  }
+  // An unfinished period continues through today for display. A closed period covers start..end.
+  function periodForDate(date) {
+    return sortedPeriods().find((p) => date >= p.start && date <= (p.end || today)) || null;
+  }
+  function todayStatus() {
+    const open = openPeriod();
+    if (open) return { type: "open", period: open };
+    const covering = periodForDate(today);
+    if (covering && covering.end === today) return { type: "ended-today", period: covering };
+    const past = sortedPeriods().filter((p) => p.start <= today);
+    if (!past.length) return { type: "empty" };
+    return { type: "clear", last: past[past.length - 1] };
+  }
+  function periodStats() {
+    const completed = sortedPeriods()
+      .filter((p) => p.end && p.start <= today)
+      .map((p) => ({ period: p, days: diffDays(p.start, p.end) + 1 }));
+    const lengths = completed.map((x) => x.days);
+    const avg = lengths.length ? Math.round(lengths.reduce((a, b) => a + b, 0) / lengths.length) : null;
+    return { completed, lengths, avg };
+  }
+  // One complete cycle = one period start to the next period start. No hidden filtering.
+  function cycleStats() {
+    const ps = sortedPeriods().filter((p) => p.start <= today);
+    const cycles = [];
+    for (let i = 1; i < ps.length; i++) {
+      cycles.push({ from: ps[i - 1].start, to: ps[i].start, days: diffDays(ps[i - 1].start, ps[i].start) });
+    }
+    const avg = cycles.length >= 2 ? Math.round(cycles.reduce((a, b) => a + b.days, 0) / cycles.length) : null;
+    return { cycles, avg };
+  }
+  function getForecast() {
+    const cs = cycleStats();
+    if (cs.avg == null) return { kind: "insufficient", cycles: cs.cycles };
+    if (openPeriod()) return { kind: "open", avg: cs.avg, cycles: cs.cycles };
+    const ps = sortedPeriods().filter((p) => p.start <= today);
+    if (!ps.length) return { kind: "insufficient", cycles: cs.cycles };
+    const latest = ps[ps.length - 1];
+    const date = addDays(latest.start, cs.avg);
+    return { kind: date < today ? "overdue" : "estimate", date, avg: cs.avg, cycles: cs.cycles };
+  }
+  function logsAfterEnding(open, endDate) {
+    return Object.keys(state.logs)
+      .filter((d) => d > endDate && d <= today && d >= open.start)
+      .sort();
+  }
+  function logsLostByEditor(ed) {
+    if (ed.mode !== "edit" || !ed.draftStart) return [];
+    const old = state.periods.find((p) => p.id === ed.periodId);
+    if (!old) return [];
+    if (!ed.draftOngoing && (!ed.draftEnd || ed.draftEnd < ed.draftStart)) return [];
+    const newEnd = ed.draftOngoing ? today : ed.draftEnd;
+    return Object.keys(state.logs)
+      .filter((d) => {
+        const inOld = d >= old.start && d <= (old.end || today);
+        const inNew = d >= ed.draftStart && d <= newEnd;
+        return inOld && !inNew;
+      })
+      .sort();
+  }
+
+  // ── Toast / undo / modal ──────────────────────────────────
+  function showToast(message) {
+    els.toast.textContent = message;
+    els.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2600);
+  }
+  function clearToast() {
+    clearTimeout(toastTimer);
+    els.toast.classList.remove("show");
+    els.toast.textContent = "";
+  }
+  let lastUndo = null;
+  function renderUndo() {
+    // While a picker/editor/dialog is open, keep the bottom bar out of the way.
+    const hideForFlow = ui.todayMode !== "normal" || Boolean(ui.editor) || Boolean(modalState) || ui.nicknameEdit;
+    if (lastUndo && !hideForFlow) {
+      els.undoText.textContent = lastUndo.message;
+      els.undoBar.hidden = false;
+      els.app.classList.add("has-undo");
+    } else {
+      els.undoBar.hidden = true;
+      els.undoText.textContent = "";
+      els.app.classList.remove("has-undo");
+    }
+  }
+  function commitChange(mutate, message) {
+    const before = cloneState(state);
+    mutate();
+    pruneLogs();
+    saveState();
+    lastUndo = { snapshot: before, message };
+    resetTransient();
+    renderAll();
+    if (currentView === "today") els.content.scrollTop = 0;
+  }
+  function undoLast() {
+    if (!lastUndo) return;
+    const snapshot = lastUndo.snapshot;
+    lastUndo = null;
+    state = cloneState(snapshot);
+    pruneLogs();
+    saveState();
+    resetTransient();
+    renderAll();
+    if (currentView === "today") els.content.scrollTop = 0;
+    showToast("已撤销，回到刚才的样子");
+  }
+  function openModal(opts) {
+    modalState = { onConfirm: opts.onConfirm };
+    lastFocused = document.activeElement;
+    els.modalTitle.textContent = opts.title;
+    els.modalBody.innerHTML = opts.lines.map((line) => `<p>${escapeHTML(line)}</p>`).join("");
+    els.modalCancel.textContent = opts.cancelText;
+    els.modalConfirm.textContent = opts.confirmText;
+    els.modalBackdrop.hidden = false;
+    renderUndo();
+    try { els.modalCancel.focus({ preventScroll: true }); } catch (err) { els.modalCancel.focus(); }
+  }
+  function closeModal() {
+    if (els.modalBackdrop.hidden) return;
+    els.modalBackdrop.hidden = true;
+    modalState = null;
+    renderUndo();
+    if (lastFocused && document.contains(lastFocused)) {
+      try { lastFocused.focus({ preventScroll: true }); } catch (err) {}
+    }
+  }
+  function confirmModal() {
+    const m = modalState;
+    if (!m) return;
+    closeModal();
+    if (typeof m.onConfirm === "function") m.onConfirm();
+  }
+  function reveal(selector) {
+    requestAnimationFrame(() => {
+      const el = typeof selector === "string" ? document.querySelector(selector) : selector;
+      if (!el) return;
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      try { el.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" }); }
+      catch (err) { try { el.scrollIntoView(); } catch (e) {} }
+    });
+  }
+
+  // ── Shared fragments ──────────────────────────────────────
+  function weekdaysHTML() {
+    return '<div class="weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>';
+  }
+  function miniGridHTML(month, minDate, maxDate, selected, action) {
+    const total = daysInMonth(month);
+    const firstCol = mondayIndex(month);
+    let html = "";
+    for (let i = 0; i < firstCol; i++) html += '<span aria-hidden="true"></span>';
+    for (let d = 1; d <= total; d++) {
+      const ds = addDays(month, d - 1);
+      const enabled = (!minDate || ds >= minDate) && (!maxDate || ds <= maxDate);
+      const cls = ["mini-day"];
+      if (ds === today) cls.push("is-today");
+      if (ds === selected) cls.push("is-selected");
+      html += `<button class="${cls.join(" ")}" type="button" data-action="${action}" data-date="${ds}" ${enabled ? "" : "disabled"} aria-label="${formatLong(ds)}" aria-pressed="${ds === selected}">${d}</button>`;
+    }
+    return `<div class="mini-cal-grid">${html}</div>`;
+  }
+  function forecastInlineHTML() {
+    const fc = getForecast();
+    if (fc.kind === "insufficient") {
+      return '<div class="hero-predict"><span class="predict-label">下次大概</span><span class="predict-value is-muted">记录太少，暂时不预测</span></div>';
+    }
+    if (fc.kind === "estimate") {
+      return `<div class="hero-predict"><span class="predict-label">下次大概</span><span class="predict-value">${formatYearMD(fc.date)} 前后</span></div>`;
+    }
+    if (fc.kind === "overdue") {
+      return `<div class="hero-predict"><span class="predict-label">下次大概</span><span class="predict-value">原来估在 ${formatYearMD(fc.date)} 前后</span></div><p class="hero-predict-note">日子过了还没来，也常见；来了就记下第一天。</p>`;
+    }
+    return "";
+  }
+  function feelFieldsHTML(date, scope) {
+    const log = state.logs[date] || {};
+    const chips = (field, labels) => Object.keys(labels).map((value) =>
+      `<button class="chip" type="button" data-action="toggle-log" data-date="${date}" data-field="${field}" data-value="${value}" aria-pressed="${log[field] === value}">${labels[value]}</button>`
+    ).join("");
+    const note = log.note || "";
+    return `
+      <div class="feel-group">
+        <div class="feel-label" id="lbl-${scope}-flow">经量 <small>可不选</small></div>
+        <div class="chips" role="group" aria-labelledby="lbl-${scope}-flow" style="--chip-count:3">${chips("flow", FLOW_LABELS)}</div>
+      </div>
+      <div class="feel-group">
+        <div class="feel-label" id="lbl-${scope}-pain">不舒服 <small>可不选</small></div>
+        <div class="chips" role="group" aria-labelledby="lbl-${scope}-pain" style="--chip-count:4">${chips("pain", PAIN_LABELS)}</div>
+      </div>
+      <div class="feel-group">
+        <label class="note-label" for="note-${scope}">备注 <small>可不填</small></label>
+        <div class="note-wrap">
+          <input class="note-input" id="note-${scope}" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="想记一句，可以不填" value="${escapeHTML(note)}" data-note-date="${date}">
+          <span class="note-count" aria-hidden="true">${note.length}/60</span>
+        </div>
+      </div>`;
+  }
+
+  // ── Today view ─────────────────────────────────────────────
+  function renderGreeting() {
+    const hour = new Date().getHours();
+    const hello = hour < 11 ? "早上好" : hour < 18 ? "下午好" : "晚上好";
+    els.helloLine.textContent = `${hello}，${nickname}`;
+    els.helloLine.classList.toggle("is-long", Array.from(nickname).length > 6);
+    els.todayLine.textContent = formatLong(today);
+    if (els.editNicknameBtn) els.editNicknameBtn.setAttribute("aria-expanded", ui.nicknameEdit ? "true" : "false");
+  }
+
+  function focusNicknameInput(selectAll) {
+    const input = $("#nickname-input");
+    if (!input) return;
+    try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); }
+    if (selectAll) {
+      try { input.select(); } catch (err) {}
+    }
+  }
+
+  function renderNicknameEditor() {
+    if (els.editNicknameBtn) els.editNicknameBtn.setAttribute("aria-expanded", ui.nicknameEdit ? "true" : "false");
+    if (!ui.nicknameEdit) {
+      els.nicknameEditor.innerHTML = "";
+      return;
+    }
+    const presets = NICKNAME_PRESETS.map((name) =>
+      `<button class="preset-chip" type="button" data-action="pick-nickname" data-nickname="${escapeHTML(name)}" aria-pressed="${nickname === name}">${name}</button>`
+    ).join("");
+    els.nicknameEditor.innerHTML = `
+      <section class="nickname-card" aria-labelledby="nickname-title">
+        <h2 id="nickname-title">希望怎么称呼你？</h2>
+        <p class="nickname-hint">点一个预设，或在下面自己写。最多 ${NICKNAME_MAX} 个字；不写就用下划线占位。只保存在这台设备上。</p>
+        <div class="nickname-presets" role="group" aria-label="称呼预设">${presets}</div>
+        <label class="nickname-custom-label" for="nickname-input">自己写一个</label>
+        <input class="nickname-input" id="nickname-input" type="text" maxlength="${NICKNAME_MAX}" autocomplete="off" enterkeyhint="done" placeholder="${DEFAULT_NICKNAME}" value="${escapeHTML(nickname)}" aria-label="自己写称呼">
+        <div class="panel-actions">
+          <button class="btn btn-primary" type="button" data-action="save-nickname">保存称呼</button>
+          <button class="btn btn-outline" type="button" data-action="cancel-nickname">先不改</button>
+        </div>
+      </section>`;
+  }
+
+  function openNicknameEditor() {
+    ui.nicknameEdit = true;
+    ui.todayMode = "normal";
+    ui.endDraft = "";
+    ui.endCalOpen = false;
+    renderToday();
+    focusNicknameInput(true);
+  }
+
+  function syncNicknamePresetState(value) {
+    document.querySelectorAll(".preset-chip").forEach((btn) => {
+      btn.setAttribute("aria-pressed", btn.dataset.nickname === value ? "true" : "false");
+    });
+  }
+
+  function applyNicknamePreset(value) {
+    if (!NICKNAME_PRESETS.includes(value)) return;
+    const input = $("#nickname-input");
+    if (!input) return;
+    input.value = value;
+    syncNicknamePresetState(value);
+    try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); }
+    try { input.setSelectionRange(value.length, value.length); } catch (err) {}
+  }
+
+  function saveNicknameFromEditor() {
+    const input = $("#nickname-input");
+    if (!input) return;
+    const entered = normalizeNickname(input.value);
+    nickname = entered || DEFAULT_NICKNAME;
+    const ok = persistNickname(nickname);
+    ui.nicknameEdit = false;
+    renderToday();
+    showToast(ok ? "称呼已保存" : "称呼已改，但没能保存到本机");
+    try { els.editNicknameBtn.focus({ preventScroll: true }); } catch (err) {}
+  }
+
+  function cancelNicknameEdit() {
+    ui.nicknameEdit = false;
+    renderToday();
+    try { els.editNicknameBtn.focus({ preventScroll: true }); } catch (err) {}
+  }
+
+  function renderHero() {
+    const st = todayStatus();
+    if (st.type === "open") {
+      const p = st.period;
+      const dayNo = diffDays(p.start, today) + 1;
+      const hideAction = ui.todayMode === "end";
+      els.hero.className = "hero";
+      els.hero.innerHTML = `
+        <div class="hero-top">
+          <span class="hero-pill">正在经期</span>
+          <span class="hero-date">${formatLong(today)}</span>
+        </div>
+        <h2 class="hero-title">经期中<span aria-hidden="true"> · </span>第 <strong>${dayNo}</strong> 天</h2>
+        <p class="hero-sub">从 ${formatMD(p.start)} 开始记的，还没有记结束。</p>
+        ${hideAction ? "" : '<div class="hero-actions"><button class="btn btn-light btn-block" type="button" data-action="open-end">月经结束了，记下最后一天</button></div>'}`;
+      return;
+    }
+    let body = "";
+    if (st.type === "empty") {
+      body = `
+        <div class="hero-top"><span class="hero-pill">开始记录</span><span class="hero-date">${formatLong(today)}</span></div>
+        <h2 class="hero-title">还没有记录</h2>
+        <p class="hero-sub">今天来月经了吗？来的时候点一下，记下第一天。</p>
+        ${forecastInlineHTML()}`;
+    } else if (st.type === "ended-today") {
+      const p = st.period;
+      const len = diffDays(p.start, p.end) + 1;
+      body = `
+        <div class="hero-top"><span class="hero-pill">这次记好了</span><span class="hero-date">${formatLong(today)}</span></div>
+        <h2 class="hero-title">这次经期 <strong>${len}</strong> 天</h2>
+        <p class="hero-sub">${formatSmartRange(p.start, p.end)}<br>今天是最后一天。</p>
+        ${forecastInlineHTML()}`;
+    } else {
+      const last = st.last;
+      const len = diffDays(last.start, last.end) + 1;
+      body = `
+        <div class="hero-top"><span class="hero-pill">上次经期</span><span class="hero-date">${formatLong(today)}</span></div>
+        <h2 class="hero-title">今天不在经期</h2>
+        <p class="hero-sub">上次：<strong>${formatSmartRange(last.start, last.end)}</strong>，共 <strong>${len}</strong> 天。</p>
+        ${forecastInlineHTML()}`;
+    }
+    const hideAction = st.type === "ended-today" || ui.todayMode === "confirm-start";
+    const action = hideAction ? "" : `<div class="hero-actions"><button class="btn btn-primary btn-block" type="button" data-action="start-today">今天（${formatMD(today)}）来月经了</button></div>`;
+    els.hero.className = "hero hero--soft" + (st.type === "ended-today" ? " hero--done" : "");
+    els.hero.innerHTML = body + action;
+  }
+
+  function startConfirmHTML() {
+    return `
+      <section class="card action-card" id="start-confirm" aria-labelledby="start-confirm-title">
+        <p class="eyebrow">记下经期开始</p>
+        <h2 id="start-confirm-title">把 <strong>${formatMD(today)}（今天）</strong> 记作这次出血的第一天？</h2>
+        <p class="hint">只记开始日。经量、不舒服不用现在填。</p>
+        <div class="panel-actions">
+          <button class="btn btn-primary btn-block" type="button" data-action="confirm-start">记下第一天</button>
+          <button class="btn btn-ghost btn-block" type="button" data-action="cancel-start">先不记</button>
+        </div>
+      </section>`;
+  }
+
+  function endPanelHTML(open) {
+    const yesterday = addDays(today, -1);
+    const canYesterday = yesterday >= open.start;
+    const canEarlier = addDays(today, -2) >= open.start;
+    const draft = ui.endDraft;
+    const validDraft = Boolean(draft) && draft >= open.start && draft <= today;
+    const todayBtn = `<button class="date-choice" type="button" data-action="pick-end-date" data-date="${today}" aria-pressed="${draft === today}"><span>今天</span><small>${formatMD(today)}</small></button>`;
+    const yesterdayBtn = canYesterday
+      ? `<button class="date-choice" type="button" data-action="pick-end-date" data-date="${yesterday}" aria-pressed="${draft === yesterday}"><span>昨天</span><small>${formatMD(yesterday)}</small></button>`
+      : "";
+    let cal = "";
+    if (ui.endCalOpen && canEarlier) {
+      const minM = monthStart(open.start);
+      const maxM = monthStart(today);
+      const prevM = addMonths(ui.endCalMonth, -1);
+      const nextM = addMonths(ui.endCalMonth, 1);
+      cal = `
+        <div class="mini-cal" id="end-mini-cal" aria-label="选择最后一天">
+          <div class="mini-cal-head">
+            <button class="round-btn round-btn--small" type="button" data-action="end-cal-prev" aria-label="上个月" ${prevM < minM ? "disabled" : ""}><svg aria-hidden="true"><use href="#i-chev-left"></use></svg></button>
+            <span class="mini-cal-title">${monthTitle(ui.endCalMonth)}</span>
+            <button class="round-btn round-btn--small" type="button" data-action="end-cal-next" aria-label="下个月" ${nextM > maxM ? "disabled" : ""}><svg aria-hidden="true"><use href="#i-chev-right"></use></svg></button>
+          </div>
+          ${weekdaysHTML()}
+          ${miniGridHTML(ui.endCalMonth, open.start, today, draft, "pick-end-date")}
+        </div>`;
+    }
+    let preview = '<div class="preview-box is-empty">先点一天，下面会算出这次一共几天。</div>';
+    if (validDraft) {
+      const days = diffDays(open.start, draft) + 1;
+      const lost = logsAfterEnding(open, draft);
+      const warning = lost.length
+        ? `<p class="preview-warn">选这一天后，${formatMD(addDays(draft, 1))}之后记过的经量、不舒服和备注会一起移除。记下后可以撤销恢复。</p>`
+        : "";
+      preview = `
+        <div class="preview-box" id="end-preview" aria-live="polite">
+          <div class="preview-line">最后一天：<strong>${endDayLabel(draft)}</strong></div>
+          <div class="preview-line">这次经期：<strong>${formatMD(open.start)} 到 ${formatMD(draft)}，一共 ${days} 天</strong></div>
+          ${warning}
+        </div>`;
+    }
+    return `
+      <section class="card action-card" id="end-panel" aria-labelledby="end-title">
+        <p class="eyebrow">记下结束日</p>
+        <h2 id="end-title">哪一天是最后一天还有血？</h2>
+        <p class="hint">选还有血的那一天；干净后的第一天不算。</p>
+        <div class="quick-dates${canYesterday ? "" : " single"}">
+          ${todayBtn}${yesterdayBtn}
+        </div>
+        ${canEarlier ? `<div class="center-link"><button class="link-btn" type="button" data-action="toggle-end-cal" aria-expanded="${ui.endCalOpen}">${ui.endCalOpen ? "收起日历" : "从日历选更早的一天"}</button></div>` : ""}
+        ${cal}
+        ${preview}
+        <div class="panel-actions">
+          <button class="btn btn-primary btn-block" type="button" data-action="confirm-end" ${validDraft ? "" : "disabled"}>确定，记下了</button>
+          <button class="btn btn-ghost btn-block" type="button" data-action="cancel-end">先不记</button>
+        </div>
+      </section>`;
+  }
+
+  function renderTodayActions() {
+    if (ui.todayMode === "confirm-start") {
+      const st = todayStatus();
+      if (st.type === "empty" || st.type === "clear") {
+        els.todayActions.innerHTML = startConfirmHTML();
+        return;
+      }
+    }
+    if (ui.todayMode === "end") {
+      const open = openPeriod();
+      if (open) {
+        els.todayActions.innerHTML = endPanelHTML(open);
+        return;
+      }
+    }
+    els.todayActions.innerHTML = "";
+  }
+
+  function renderTodayFeel() {
+    const open = openPeriod();
+    if (!open || ui.todayMode !== "normal") {
+      els.todayFeel.innerHTML = "";
+      return;
+    }
+    els.todayFeel.innerHTML = `
+      <section class="card feel-card" aria-labelledby="today-feel-title">
+        <div class="feel-head">
+          <div>
+            <h2 id="today-feel-title">今天的感觉</h2>
+            <p class="feel-sub">可不记。点一下就存，再点一次就取消。</p>
+          </div>
+        </div>
+        ${feelFieldsHTML(today, "today")}
+      </section>`;
+  }
+
+  function renderTodayHelper() {
+    const st = todayStatus();
+    if (ui.todayMode === "normal" && (st.type === "empty" || st.type === "clear")) {
+      els.todayHelper.innerHTML = '<p class="helper-row"><button class="link-btn" type="button" data-action="open-late-start">已经来了几天？去补记这次的开始日</button></p>';
+    } else {
+      els.todayHelper.innerHTML = "";
+    }
+  }
+
+  function renderToday() {
+    renderGreeting();
+    renderNicknameEditor();
+    renderHero();
+    renderTodayActions();
+    renderTodayFeel();
+    renderTodayHelper();
+    renderUndo();
+  }
+
+  // ── Calendar view ──────────────────────────────────────────
+  function renderCalendar() {
+    els.calMonth.textContent = monthTitle(calMonth);
+    const fc = getForecast();
+    const predicted = fc.kind === "estimate" ? fc.date : null;
+    const total = daysInMonth(calMonth);
+    const firstCol = mondayIndex(calMonth);
+    let html = "";
+    for (let i = 0; i < firstCol; i++) html += '<div class="day empty" aria-hidden="true"></div>';
+    for (let d = 1; d <= total; d++) {
+      const ds = addDays(calMonth, d - 1);
+      const p = periodForDate(ds);
+      const cls = ["day"];
+      if (p) cls.push("is-period");
+      if (predicted === ds && !p) cls.push("is-predicted");
+      if (ds === today) cls.push("is-today");
+      if (ds === selectedDate) cls.push("is-selected");
+      let status = "";
+      if (p) status = `经期第 ${diffDays(p.start, ds) + 1} 天`;
+      else if (predicted === ds) status = "预计开始，只作参考";
+      if (ds === today) status += (status ? "，" : "") + "今天";
+      const label = `${formatMD(ds)} ${WEEKDAYS[parse(ds).getDay()]}${status ? "，" + status : ""}`;
+      html += `<button class="${cls.join(" ")}" type="button" data-action="select-day" data-date="${ds}" aria-label="${label}" aria-pressed="${ds === selectedDate}"><span>${d}</span>${ds === today ? '<span class="day-today-mark" aria-hidden="true">今</span>' : ""}</button>`;
+    }
+    els.calGrid.innerHTML = html;
+    if (predicted) {
+      els.calNote.hidden = false;
+      els.calNote.textContent = "虚线圈只是估的开始日，只供参考；不能用于避孕或代替医生诊断。";
+    } else {
+      els.calNote.hidden = true;
+      els.calNote.textContent = "";
+    }
+    renderDayCard();
+  }
+
+  function editorSummary(ed) {
+    if (!ed.draftStart) return { empty: true, html: "请先选出血第一天。" };
+    if (ed.draftOngoing) return { empty: false, html: `从 <strong>${formatYearMD(ed.draftStart)}</strong> 开始，还在出血，先不记最后一天。` };
+    if (!ed.draftEnd) return { empty: true, html: `${formatYearMD(ed.draftStart)} 开始，最后一天还没选。` };
+    const days = diffDays(ed.draftStart, ed.draftEnd) + 1;
+    return { empty: false, html: `<strong>${formatSmartRange(ed.draftStart, ed.draftEnd)}，一共 ${days} 天。</strong>` };
+  }
+
+  function editorHTML() {
+    const ed = ui.editor;
+    const isEdit = ed.mode === "edit";
+    const startText = ed.draftStart ? `${formatYearMD(ed.draftStart)} · ${WEEKDAYS[parse(ed.draftStart).getDay()]}` : "";
+    const endText = ed.draftOngoing ? "还在出血，先不填" : ed.draftEnd ? `${formatYearMD(ed.draftEnd)} · ${WEEKDAYS[parse(ed.draftEnd).getDay()]}` : "";
+    const ongoingAvailable = !state.periods.some((p) => !p.end && p.id !== ed.periodId);
+    let picker = "";
+    if (ed.activeField) {
+      const isStart = ed.activeField === "start";
+      const minM = isStart ? null : monthStart(ed.draftStart);
+      const maxM = monthStart(today);
+      const prevM = addMonths(ed.pickerMonth, -1);
+      const nextM = addMonths(ed.pickerMonth, 1);
+      picker = `
+        <div class="date-picker" id="date-picker">
+          <p class="picker-title">${isStart ? "选出血第一天" : "选最后一天还有血的日子"}</p>
+          <p class="picker-help">${isStart ? "可以选今天或以前的日子。" : "只能选开始日到今天之间的日子。"}</p>
+          <div class="mini-cal-head">
+            <button class="round-btn round-btn--small" type="button" data-action="picker-prev" aria-label="上个月" ${minM && prevM < minM ? "disabled" : ""}><svg aria-hidden="true"><use href="#i-chev-left"></use></svg></button>
+            <span class="mini-cal-title">${monthTitle(ed.pickerMonth)}</span>
+            <button class="round-btn round-btn--small" type="button" data-action="picker-next" aria-label="下个月" ${nextM > maxM ? "disabled" : ""}><svg aria-hidden="true"><use href="#i-chev-right"></use></svg></button>
+          </div>
+          ${weekdaysHTML()}
+          ${miniGridHTML(ed.pickerMonth, isStart ? null : ed.draftStart, today, isStart ? ed.draftStart : ed.draftEnd, "pick-editor-date")}
+        </div>`;
+    }
+    const summary = editorSummary(ed);
+    const lost = logsLostByEditor(ed);
+    let warning = "";
+    if (lost.length) {
+      warning = `<p class="preview-warn">保存后，${formatMD(lost[0])}${lost.length > 1 ? `等 ${lost.length} 天` : ""}记过的经量、不舒服和备注会一起移除。保存后可以撤销恢复。</p>`;
+    }
+    return `
+      <p class="eyebrow">${isEdit ? "修改" : "补记"}</p>
+      <h2 class="editor-title" id="editor-title">${isEdit ? "修改这次经期" : "补记一次经期"}</h2>
+      <p class="editor-lead">只填两个日子：哪一天开始有血，哪一天是最后一天还有血。</p>
+      <div class="editor-fields">
+        <button class="date-field" type="button" data-action="editor-field" data-field="start" aria-expanded="${ed.activeField === "start"}">
+          <span>
+            <span class="df-label">出血第一天</span>
+            <span class="df-value${startText ? "" : " is-empty"}">${startText || "点这里选日期"}</span>
+          </span>
+          <span class="df-icon" aria-hidden="true"><svg><use href="#i-calendar"></use></svg></span>
+        </button>
+        <button class="date-field" type="button" data-action="editor-field" data-field="end" aria-expanded="${ed.activeField === "end"}" ${ed.draftStart ? "" : "disabled"}>
+          <span>
+            <span class="df-label">最后一天还有血</span>
+            <span class="df-value${endText ? "" : " is-empty"}">${endText || (ed.draftStart ? "点这里选日期" : "先选出血第一天")}</span>
+          </span>
+          <span class="df-icon" aria-hidden="true"><svg><use href="#i-calendar"></use></svg></span>
+        </button>
+      </div>
+      ${ongoingAvailable
+        ? `<button class="choice-toggle" type="button" data-action="toggle-ongoing" aria-pressed="${ed.draftOngoing}"><span class="choice-dot" aria-hidden="true"></span><span>还在出血，先不填最后一天</span></button>`
+        : '<p class="editor-hint">已经有一段经期正在进行。这次要选好最后一天。</p>'}
+      ${picker}
+      <div class="preview-box editor-summary${summary.empty ? " is-empty" : ""}" aria-live="polite">${summary.html}${warning}</div>
+      ${ed.error ? `<p class="form-error" role="alert">${escapeHTML(ed.error)}</p>` : ""}
+      <div class="panel-actions">
+        <button class="btn btn-primary btn-block" type="button" data-action="save-editor">${isEdit ? "保存修改" : "记下这一次"}</button>
+        <button class="btn btn-ghost btn-block" type="button" data-action="cancel-editor">${isEdit ? "先不改了" : "先不记了"}</button>
+      </div>
+      ${isEdit ? '<div class="editor-danger-zone"><button class="link-danger" type="button" data-action="delete-period">删除这次经期</button></div>' : ""}`;
+  }
+
+  function renderDayCard() {
+    renderDayCardContent();
+    renderUndo();
+  }
+
+  function renderDayCardContent() {
+    if (ui.editor) {
+      els.dayCard.classList.add("is-editor");
+      els.dayCard.innerHTML = editorHTML();
+      return;
+    }
+    els.dayCard.classList.remove("is-editor");
+    const date = selectedDate;
+    const p = periodForDate(date);
+    const isFuture = date > today;
+    const title = `${formatYearMD(date)} · ${WEEKDAYS[parse(date).getDay()]}`;
+    if (isFuture) {
+      const fc = getForecast();
+      const isPredicted = fc.kind === "estimate" && fc.date === date;
+      els.dayCard.innerHTML = `
+        <div class="day-head"><div><h2 class="day-date">${title}</h2><span class="day-status plain">${isPredicted ? "预计开始 · 还没到这一天" : "还没到这一天"}</span></div></div>
+        <p class="day-desc">${isPredicted ? `按以前的记录，大概估在 ${formatMD(date)} 前后。只是参考，不是一定这天来。到了那天，再来记下身体的感觉。` : "到了那天，再来记下身体的感觉。"}</p>`;
+      return;
+    }
+    if (p) {
+      const dayNo = diffDays(p.start, date) + 1;
+      const span = p.end
+        ? `这次经期：<strong>${formatSmartRange(p.start, p.end)}</strong>，共 <strong>${diffDays(p.start, p.end) + 1}</strong> 天。`
+        : `这次经期从 <strong>${formatYearMD(p.start)}</strong> 开始，还没记最后一天。`;
+      els.dayCard.innerHTML = `
+        <div class="day-head"><div><h2 class="day-date">${title}</h2><span class="day-status">经期第 ${dayNo} 天${dayNo === 1 ? " · 出血第一天" : ""}</span></div></div>
+        <p class="day-desc">${span}</p>
+        <hr class="day-divider">
+        <div class="day-feel-head">
+          <h3>这一天的记录</h3>
+          <p>可不记。点一下自动保存，再点一次就取消。</p>
+        </div>
+        ${feelFieldsHTML(date, "calendar")}
+        <div class="day-actions">
+          <button class="btn btn-outline btn-block btn-small" type="button" data-action="edit-period" data-period-id="${escapeHTML(p.id)}">修改这次经期</button>
+        </div>`;
+      return;
+    }
+    const isToday = date === today;
+    const desc = isToday
+      ? "今天刚来月经，回到“今天”页点一下就能记下第一天；已经来了几天，也可以在这里补记。"
+      : "这一天没有经期记录。想起来这天在经期里，可以在下面补记。";
+    els.dayCard.innerHTML = `
+      <div class="day-head"><div><h2 class="day-date">${title}</h2><span class="day-status plain">${isToday ? "今天 · 还没有记录" : "没有经期记录"}</span></div></div>
+      <p class="day-desc">${desc}</p>
+      <div class="day-actions">
+        <button class="btn btn-primary btn-block" type="button" data-action="backfill-from-day">补记这次经期</button>
+      </div>`;
+  }
+
+  // ── Review view ────────────────────────────────────────────
+  function predictionBoxHTML() {
+    const fc = getForecast();
+    const cs = cycleStats();
+    let head = "", text = "";
+    const eyebrow = "下次大概什么时候";
+    if (fc.kind === "insufficient") {
+      head = '<p class="predict-headline is-muted">记录太少，暂时不预测</p>';
+      if (openPeriod()) {
+        text = "正在经期，先把这次记好。<br>至少要有 2 个完整周期（3 次开始日期），<br>才谈得上估算。";
+      } else {
+        text = "至少要有 2 个完整周期<br>（也就是 3 次开始日期），才能估算。";
+        if (cs.cycles.length === 1) text += `<br>已经记下 1 个完整周期（${cs.cycles[0].days} 天），<br>再记 1 次开始日期就够了。`;
+      }
+    } else if (fc.kind === "open") {
+      head = '<p class="predict-headline">这次还在经期</p>';
+      text = "记下最后一天后，再看下次大概的日期。";
+    } else if (fc.kind === "estimate") {
+      head = `<p class="predict-headline">大概在 ${formatYearMD(fc.date)} 前后</p>`;
+      text = `按平均 ${fc.avg} 天估算，只作参考。`;
+    } else {
+      head = `<p class="predict-headline">原来估在 ${formatYearMD(fc.date)} 前后</p>`;
+      text = "日子过了还没来，也常见，不用紧张。<br>来了就记下第一天。";
+    }
+    return `
+      <div class="predict-box">
+        <p class="predict-eyebrow">${eyebrow}</p>
+        ${head}
+        <p class="predict-text">${text}</p>
+        <p class="predict-disclaimer">只是按以前的记录估个大概，只供参考；不能用于避孕，也不能代替医生诊断。</p>
+      </div>`;
+  }
+
+  function renderReview() {
+    const all = sortedDescending();
+    if (!all.length) {
+      els.reviewBody.innerHTML = `
+        <section class="card empty-card">
+          <div class="empty-icon" aria-hidden="true"><svg><use href="#i-calendar"></use></svg></div>
+          <h2>还没有记录</h2>
+          <p>记下第一次经期后，这里会列出每次的日期和共几天。</p>
+        </section>`;
+      return;
+    }
+    const ps = periodStats();
+    const cs = cycleStats();
+    let periodStat = "";
+    if (ps.completed.length) {
+      periodStat = `
+        <p class="stat-big">${ps.avg}<small> 天</small></p>
+        <p class="stat-note">按已结束的 ${ps.completed.length} 次<br>${ps.completed.length > 1 ? "取平均" : "经期计算"}</p>`;
+    } else {
+      periodStat = `
+        <p class="stat-big is-muted">还没结束过</p>
+        <p class="stat-note">先记下这次的最后一天，才有经期天数。</p>`;
+    }
+    let cycleStat = "";
+    if (cs.avg != null) {
+      cycleStat = `
+        <p class="stat-big">${cs.avg}<small> 天</small></p>
+        <p class="stat-note">按 ${cs.cycles.length} 个完整周期<br>取平均</p>`;
+    } else {
+      cycleStat = `
+        <p class="stat-big is-muted">记录太少</p>
+        <p class="stat-note">暂时算不出</p>`;
+      if (cs.cycles.length === 1) {
+        cycleStat += `<p class="stat-extra">已经记下 1 个完整周期（${cs.cycles[0].days} 天），再记 1 次开始日期就能估算。</p>`;
+      }
+    }
+    const rows = all.map((p) => {
+      if (p.end) {
+        const len = diffDays(p.start, p.end) + 1;
+        return `
+          <div class="period-row">
+            <div><p class="period-range">${formatSmartRange(p.start, p.end)}</p></div>
+            <span class="period-days">共 ${len} 天</span>
+          </div>`;
+      }
+      const dayNo = diffDays(p.start, today) + 1;
+      return `
+        <div class="period-row">
+          <div>
+            <p class="period-range">${formatYearMD(p.start)} 开始</p>
+            <p class="period-sub">还在经期，今天是第 ${dayNo} 天</p>
+          </div>
+          <span class="period-days is-open">进行中</span>
+        </div>`;
+    }).join("");
+    els.reviewBody.innerHTML = `
+      <section class="card review-summary">
+        <div class="review-head">
+          <h2>我的记录</h2>
+          <span class="count-pill">已记 ${all.length} 次</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat">
+            <p class="stat-label">经期几天</p>
+            ${periodStat}
+          </div>
+          <div class="stat">
+            <p class="stat-label">周期几天</p>
+            ${cycleStat}
+          </div>
+        </div>
+        ${predictionBoxHTML()}
+      </section>
+      <section class="card list-card">
+        <div class="list-head">
+          <h2>经期记录</h2>
+          <p class="list-sub">从近到远，每一次都在这里</p>
+        </div>
+        <div class="period-list">${rows}</div>
+      </section>
+      <section class="card tools-card">
+        <h2>留给医生，或留个底</h2>
+        <p class="tools-sub">复制一段文字小结，或导出表格保存到手机。</p>
+        <div class="data-actions">
+          <button class="btn btn-outline" type="button" data-action="copy-summary">复制小结</button>
+          <button class="btn btn-outline" type="button" data-action="export-csv">导出 CSV</button>
+        </div>
+        <div class="tools-foot">
+          <p class="privacy-note"><svg aria-hidden="true"><use href="#i-lock"></use></svg><span>记录只保存在这台设备里，没有账号，也不会上传。换手机或清理数据后不会自动同步。</span></p>
+          <button class="link-danger" type="button" data-action="clear-all">清空全部记录</button>
+        </div>
+      </section>`;
+  }
+
+  // ── Views / orchestration ──────────────────────────────────
+  function setView(name) {
+    if (!VIEWS.includes(name)) name = "today";
+    currentView = name;
+    resetTransient();
+    try { history.replaceState(null, "", "#" + name); } catch (err) {}
+    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + name));
+    document.querySelectorAll(".tab").forEach((b) => {
+      const on = b.dataset.view === name;
+      b.classList.toggle("active", on);
+      if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    els.content.scrollTop = 0;
+    if (name === "today") renderToday();
+    if (name === "calendar") renderCalendar();
+    if (name === "review") renderReview();
+  }
+  function renderAll() {
+    renderGreeting();
+    renderToday();
+    renderCalendar();
+    renderReview();
+    renderUndo();
+  }
+  function refreshTodayIfNeeded() {
+    const now = iso(new Date());
+    if (now === today) return;
+    const wasToday = selectedDate === today;
+    const wasCurrentMonth = calMonth === monthStart(today);
+    today = now;
+    if (wasToday) selectedDate = today;
+    if (wasCurrentMonth) calMonth = monthStart(today);
+    resetTransient();
+    renderAll();
+  }
+
+  // ── Daily optional fields ──────────────────────────────────
+  function toggleLog(date, field, value) {
+    if (date > today || !periodForDate(date)) return;
+    const labels = field === "flow" ? FLOW_LABELS : PAIN_LABELS;
+    if (!labels[value]) return;
+    const log = state.logs[date] || {};
+    const wasOn = log[field] === value;
+    const kind = field === "flow" ? "经量" : "不舒服";
+    const updated = { ...log };
+    if (wasOn) delete updated[field]; else updated[field] = value;
+    const message = wasOn ? `已取消${kind}：${labels[value]}` : `已记下${kind}：${labels[value]}`;
+    commitChange(() => {
+      if (Object.keys(updated).length) state.logs[date] = updated; else delete state.logs[date];
+    }, message);
+  }
+
+  function handleNoteInput(el) {
+    const date = el.dataset.noteDate;
+    if (!date || date > today || !periodForDate(date)) return;
+    let val = el.value.slice(0, 60);
+    if (el.value !== val) el.value = val;
+    const log = state.logs[date] || {};
+    const old = typeof log.note === "string" ? log.note : "";
+    const countEl = el.closest(".note-wrap") ? el.closest(".note-wrap").querySelector(".note-count") : null;
+    if (countEl) countEl.textContent = `${val.length}/60`;
+    if (old === val) return;
+    if (!noteSession || noteSession.el !== el) {
+      noteSession = { el, base: cloneState(state), changed: false };
+    }
+    const updated = { ...log };
+    if (val.trim() === "") delete updated.note; else updated.note = val;
+    if (Object.keys(updated).length) state.logs[date] = updated; else delete state.logs[date];
+    if (!noteSession.changed) {
+      noteSession.changed = true;
+      lastUndo = { snapshot: noteSession.base, message: "已改好备注" };
+      renderUndo();
+    }
+    saveState();
+  }
+
+  // ── Period editor actions ──────────────────────────────────
+  function makePeriodId(start) {
+    return `p-${start}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  }
+  function briefRange(p) {
+    return p.end ? `${formatMD(p.start)}到${formatMD(p.end)}` : `${formatMD(p.start)}至今`;
+  }
+  function validateDraft(ed) {
+    if (!ed.draftStart) return "请先选出血第一天。";
+    if (ed.draftStart > today) return "出血第一天不能选未来的日子。";
+    let end = null;
+    if (!ed.draftOngoing) {
+      if (!ed.draftEnd) return "请选最后一天还有血的日子；还在出血，就点上面的“还在出血，先不填最后一天”。";
+      if (ed.draftEnd < ed.draftStart) return "最后一天不能早于出血第一天。";
+      if (ed.draftEnd > today) return "最后一天不能选未来的日子。";
+      end = ed.draftEnd;
+    }
+    for (const p of state.periods) {
+      if (p.id === ed.periodId) continue;
+      if (end === null && !p.end) return "已经有一段经期正在进行。先记下那段的最后一天，或者给这次选一个最后一天。";
+      if (rangesOverlap(ed.draftStart, end, p.start, p.end)) {
+        if (ed.draftStart >= p.start && ed.draftStart <= (p.end || FAR_FUTURE)) {
+          return `出血第一天（${formatMD(ed.draftStart)}）已经在另一次经期里了。请换个日期，或者先修改那一次。`;
+        }
+        return `这段时间和已有的经期（${briefRange(p)}）重叠了，请检查一下日期。`;
+      }
+    }
+    return "";
+  }
+  function openEditor(opts) {
+    const o = opts || {};
+    let ed;
+    if (o.mode === "edit") {
+      const p = state.periods.find((x) => x.id === o.periodId);
+      if (!p) return;
+      ed = { mode: "edit", periodId: p.id, draftStart: p.start, draftEnd: p.end || "", draftOngoing: !p.end, activeField: null, pickerMonth: monthStart(today), error: "" };
+    } else {
+      ed = { mode: "add", periodId: null, draftStart: o.start || "", draftEnd: "", draftOngoing: Boolean(o.ongoing), activeField: null, pickerMonth: monthStart(today), error: "" };
+      if (o.activeField === "start") {
+        ed.activeField = "start";
+        ed.pickerMonth = monthStart(today);
+      } else if (o.activeField === "end" && ed.draftStart) {
+        ed.activeField = "end";
+        ed.pickerMonth = monthStart(ed.draftStart);
+      }
+    }
+    ui.editor = ed;
+    ui.todayMode = "normal";
+    ui.nicknameEdit = false;
+    renderCalendar();
+    reveal("#day-card");
+  }
+  function handleEditorField(el) {
+    const ed = ui.editor;
+    if (!ed) return;
+    const field = el.dataset.field;
+    if (field === "end" && !ed.draftStart) return;
+    ed.error = "";
+    if (ed.activeField === field) {
+      ed.activeField = null;
+    } else {
+      ed.activeField = field;
+      if (field === "end") ed.draftOngoing = false;
+      ed.pickerMonth = monthStart(field === "start" ? (ed.draftStart || today) : (ed.draftEnd || ed.draftStart));
+    }
+    renderDayCard();
+  }
+  function movePicker(delta) {
+    const ed = ui.editor;
+    if (!ed || !ed.activeField) return;
+    const isStart = ed.activeField === "start";
+    const minM = isStart ? null : monthStart(ed.draftStart);
+    const maxM = monthStart(today);
+    const target = addMonths(ed.pickerMonth, delta);
+    if (maxM && target > maxM) return;
+    if (minM && target < minM) return;
+    ed.pickerMonth = target;
+    renderDayCard();
+  }
+  function pickEditorDate(date) {
+    const ed = ui.editor;
+    if (!ed || !ed.activeField || date > today) return;
+    ed.error = "";
+    if (ed.activeField === "start") {
+      ed.draftStart = date;
+      if (ed.draftEnd && ed.draftEnd < date) ed.draftEnd = "";
+      if (ed.mode === "add" && !ed.draftOngoing) {
+        ed.activeField = "end";
+        ed.pickerMonth = monthStart(date);
+      } else {
+        ed.activeField = null;
+      }
+    } else {
+      if (!ed.draftStart || date < ed.draftStart) return;
+      ed.draftEnd = date;
+      ed.draftOngoing = false;
+      ed.activeField = null;
+    }
+    renderDayCard();
+  }
+  function toggleOngoing() {
+    const ed = ui.editor;
+    if (!ed) return;
+    const available = !state.periods.some((p) => !p.end && p.id !== ed.periodId);
+    if (!available) return;
+    ed.error = "";
+    ed.draftOngoing = !ed.draftOngoing;
+    if (ed.draftOngoing) {
+      ed.draftEnd = "";
+      ed.activeField = null;
+    } else if (ed.draftStart) {
+      ed.activeField = "end";
+      ed.pickerMonth = monthStart(ed.draftStart);
+    }
+    renderDayCard();
+  }
+  function saveEditor() {
+    const ed = ui.editor;
+    if (!ed) return;
+    const err = validateDraft(ed);
+    if (err) {
+      ed.error = err;
+      renderDayCard();
+      return;
+    }
+    const start = ed.draftStart;
+    const ongoing = ed.draftOngoing;
+    const end = ongoing ? null : ed.draftEnd;
+    if (ed.mode === "add") {
+      const id = makePeriodId(start);
+      selectedDate = start;
+      calMonth = monthStart(start);
+      commitChange(() => { state.periods.push({ id, start, end }); }, "已记下这次经期");
+    } else {
+      const p = state.periods.find((x) => x.id === ed.periodId);
+      if (!p) return;
+      selectedDate = start;
+      calMonth = monthStart(start);
+      commitChange(() => { p.start = start; p.end = end; }, "已保存修改");
+    }
+  }
+  function requestDeletePeriod() {
+    const ed = ui.editor;
+    if (!ed || ed.mode !== "edit") return;
+    const p = state.periods.find((x) => x.id === ed.periodId);
+    if (!p) return;
+    const range = p.end
+      ? `${formatSmartRange(p.start, p.end)}，共 ${diffDays(p.start, p.end) + 1} 天。`
+      : `${formatYearMD(p.start)} 开始，还在进行中。`;
+    openModal({
+      title: "删除这次经期？",
+      lines: [range, "这段时间里记过的经量、不舒服和备注（如果有）也会一起删除。"],
+      confirmText: "删除这次经期",
+      cancelText: "先不删",
+      onConfirm: () => {
+        commitChange(() => { state.periods = state.periods.filter((x) => x.id !== p.id); }, "已删除这次经期");
+      }
+    });
+  }
+  function requestClearAll() {
+    openModal({
+      title: "清空全部记录？",
+      lines: ["这台设备上的经期日期、经量、不舒服和备注都会清空。", "清空后，页面会回到第一次打开时的样子。"],
+      confirmText: "清空全部",
+      cancelText: "先不清空",
+      onConfirm: () => {
+        selectedDate = today;
+        calMonth = monthStart(today);
+        commitChange(() => { state = emptyState(); }, "已清空全部记录");
+      }
+    });
+  }
+
+  // ── Summary / CSV ──────────────────────────────────────────
+  function summaryText() {
+    const ps = periodStats();
+    const cs = cycleStats();
+    const fc = getForecast();
+    const all = sortedDescending();
+    let forecastLine;
+    if (fc.kind === "insufficient") forecastLine = "下次大概：记录太少，暂时不预测";
+    else if (fc.kind === "open") forecastLine = "下次大概：正在经期，这次结束后再看";
+    else if (fc.kind === "estimate") forecastLine = `下次大概：${formatYearMD(fc.date)} 前后`;
+    else forecastLine = `下次大概：原来估在 ${formatYearMD(fc.date)} 前后（已经过了，没来也常见）`;
+    const lines = [
+      "GIRLUNE · 经期记录小结",
+      `整理日期：${today}`,
+      `已记录经期：${all.length} 次`,
+      ps.completed.length ? `经期时长：平均 ${ps.avg} 天（按已结束的 ${ps.completed.length} 次经期算）` : "经期时长：还没有结束的经期",
+      cs.avg != null ? `平均周期：${cs.avg} 天（按 ${cs.cycles.length} 个完整周期算）` : "平均周期：记录太少，暂时算不出",
+      forecastLine,
+      "",
+      "经期记录（从近到远）："
+    ];
+    all.forEach((p) => {
+      if (p.end) lines.push(`- ${p.start} 至 ${p.end}（共 ${diffDays(p.start, p.end) + 1} 天）`);
+      else lines.push(`- ${p.start} 开始，进行中（今天是第 ${diffDays(p.start, today) + 1} 天）`);
+    });
+    lines.push("", "说明：预测只是按以前的记录估个大概，只供参考；不能用于避孕，也不能代替医生诊断。");
+    return lines.join("\n");
+  }
+  async function copySummary() {
+    const text = summaryText();
+    if (window.GirluneNative && typeof window.GirluneNative.copyText === "function") {
+      try {
+        window.GirluneNative.copyText(text);
+        showToast("小结已复制，可以发给医生或家人");
+        return;
+      } catch (err) { /* use web fallback */ }
+    }
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(text);
+        showToast("小结已复制，可以发给医生或家人");
+        return;
+      }
+    } catch (err) { /* use legacy fallback */ }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      ta.style.top = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(ok ? "小结已复制，可以发给医生或家人" : "复制没有成功，可以再试一次或导出 CSV");
+    } catch (err) {
+      showToast("复制没有成功，可以再试一次或导出 CSV");
+    }
+  }
+  function buildCSV() {
+    const dates = new Set();
+    sortedPeriods().forEach((p) => {
+      if (p.start > today) return;
+      const end = p.end || today;
+      let cur = p.start;
+      let guard = 0;
+      while (cur <= end && guard < 4000) {
+        dates.add(cur);
+        cur = addDays(cur, 1);
+        guard++;
+      }
+    });
+    Object.keys(state.logs).forEach((d) => { if (d <= today) dates.add(d); });
+    const lines = ["日期,经期状态,经量,不舒服,备注"];
+    [...dates].sort().forEach((ds) => {
+      const p = periodForDate(ds);
+      const log = state.logs[ds] || {};
+      const row = [
+        ds,
+        p ? `经期第${diffDays(p.start, ds) + 1}天` : "非经期",
+        FLOW_LABELS[log.flow] || "",
+        PAIN_LABELS[log.pain] || "",
+        log.note || ""
+      ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",");
+      lines.push(row);
+    });
+    return "\ufeff" + lines.join("\r\n");
+  }
+  function exportCSV() {
+    const csvText = buildCSV();
+    const csvName = `GIRLUNE-经期记录-${today}.csv`;
+    if (window.GirluneNative && typeof window.GirluneNative.saveCsv === "function") {
+      try {
+        window.GirluneNative.saveCsv(csvName, csvText);
+        showToast("已保存到手机的 Download 文件夹");
+        return;
+      } catch (err) { /* fall back to browser download */ }
+    }
+    try {
+      const blob = new Blob([csvText], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = csvName;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1800);
+      showToast("已生成 CSV，请查看浏览器的下载");
+    } catch (err) {
+      showToast("导出没有成功，请再试一次");
+    }
+  }
+
+  // ── Actions ────────────────────────────────────────────────
+  function startToday() {
+    const st = todayStatus();
+    if (st.type !== "empty" && st.type !== "clear") return;
+    commitChange(() => {
+      state.periods.push({ id: makePeriodId(today), start: today, end: null });
+    }, `已记下：${formatMD(today)}是第一天`);
+  }
+  function openEndPanel() {
+    if (!openPeriod()) return;
+    ui.nicknameEdit = false;
+    ui.todayMode = "end";
+    ui.endDraft = "";
+    ui.endCalOpen = false;
+    ui.endCalMonth = monthStart(today);
+    renderToday();
+    reveal("#end-panel");
+  }
+  function cancelEndPanel() {
+    ui.todayMode = "normal";
+    ui.endDraft = "";
+    ui.endCalOpen = false;
+    ui.endCalMonth = monthStart(today);
+    renderToday();
+  }
+  function pickEndDate(date) {
+    const open = openPeriod();
+    if (!open) return;
+    if (date < open.start || date > today) return;
+    ui.endDraft = date;
+    renderToday();
+  }
+  function confirmEnd() {
+    const open = openPeriod();
+    if (!open) return;
+    const draft = ui.endDraft;
+    if (!draft || draft < open.start || draft > today) return;
+    commitChange(() => { open.end = draft; }, `已记下最后一天：${formatMD(draft)}`);
+  }
+  function openBackfillForOngoing() {
+    setView("calendar");
+    selectedDate = today;
+    calMonth = monthStart(today);
+    openEditor({ mode: "add", activeField: "start", ongoing: true });
+  }
+
+  function handleAction(action, el) {
+    if (action !== "copy-summary" && action !== "export-csv") clearToast();
+    switch (action) {
+      case "start-today": {
+        const st = todayStatus();
+        if (st.type !== "empty" && st.type !== "clear") return;
+        ui.nicknameEdit = false;
+        ui.todayMode = "confirm-start";
+        renderToday();
+        reveal("#start-confirm");
+        break;
+      }
+      case "cancel-start":
+        ui.todayMode = "normal";
+        renderToday();
+        break;
+      case "confirm-start":
+        startToday();
+        break;
+      case "open-end":
+        openEndPanel();
+        break;
+      case "cancel-end":
+        cancelEndPanel();
+        break;
+      case "pick-end-date":
+        pickEndDate(el.dataset.date || "");
+        break;
+      case "confirm-end":
+        confirmEnd();
+        break;
+      case "toggle-end-cal": {
+        const open = openPeriod();
+        if (!open) return;
+        const canEarlier = addDays(today, -2) >= open.start;
+        if (!canEarlier) return;
+        ui.endCalOpen = !ui.endCalOpen;
+        if (ui.endCalOpen) ui.endCalMonth = monthStart(today);
+        renderToday();
+        if (ui.endCalOpen) reveal("#end-mini-cal");
+        break;
+      }
+      case "end-cal-prev":
+      case "end-cal-next": {
+        const open = openPeriod();
+        if (!open) return;
+        const minM = monthStart(open.start);
+        const maxM = monthStart(today);
+        const target = addMonths(ui.endCalMonth, action === "end-cal-prev" ? -1 : 1);
+        if (target < minM || target > maxM) return;
+        ui.endCalMonth = target;
+        renderToday();
+        break;
+      }
+      case "open-late-start":
+        openBackfillForOngoing();
+        break;
+      case "cal-prev":
+        calMonth = addMonths(calMonth, -1);
+        ui.editor = null;
+        renderCalendar();
+        break;
+      case "cal-next":
+        calMonth = addMonths(calMonth, 1);
+        ui.editor = null;
+        renderCalendar();
+        break;
+      case "cal-today":
+        calMonth = monthStart(today);
+        selectedDate = today;
+        ui.editor = null;
+        renderCalendar();
+        break;
+      case "select-day": {
+        const date = el.dataset.date;
+        if (!validDate(date)) return;
+        ui.editor = null;
+        selectedDate = date;
+        renderCalendar();
+        break;
+      }
+      case "backfill-add":
+        openEditor({ mode: "add", activeField: "start" });
+        break;
+      case "backfill-from-day":
+        openEditor({ mode: "add", start: selectedDate, activeField: "end" });
+        break;
+      case "edit-period":
+        openEditor({ mode: "edit", periodId: el.dataset.periodId });
+        break;
+      case "cancel-editor":
+        ui.editor = null;
+        renderDayCard();
+        break;
+      case "editor-field":
+        handleEditorField(el);
+        break;
+      case "picker-prev":
+        movePicker(-1);
+        break;
+      case "picker-next":
+        movePicker(1);
+        break;
+      case "pick-editor-date":
+        pickEditorDate(el.dataset.date || "");
+        break;
+      case "toggle-ongoing":
+        toggleOngoing();
+        break;
+      case "save-editor":
+        saveEditor();
+        break;
+      case "delete-period":
+        requestDeletePeriod();
+        break;
+      case "toggle-log":
+        toggleLog(el.dataset.date, el.dataset.field, el.dataset.value);
+        break;
+      case "copy-summary":
+        copySummary();
+        break;
+      case "export-csv":
+        exportCSV();
+        break;
+      case "clear-all":
+        requestClearAll();
+        break;
+      case "edit-nickname":
+        openNicknameEditor();
+        break;
+      case "pick-nickname":
+        applyNicknamePreset(el.dataset.nickname || "");
+        break;
+      case "save-nickname":
+        saveNicknameFromEditor();
+        break;
+      case "cancel-nickname":
+        cancelNicknameEdit();
+        break;
+      case "undo":
+        undoLast();
+        break;
+      case "undo-close":
+        lastUndo = null;
+        renderUndo();
+        break;
+      case "modal-cancel":
+        closeModal();
+        break;
+      case "modal-confirm":
+        confirmModal();
+        break;
+      default:
+        break;
+    }
+  }
+
+  // ── Events ─────────────────────────────────────────────────
+  document.addEventListener("click", (e) => {
+    const tab = e.target.closest(".tab[data-view]");
+    if (tab) { setView(tab.dataset.view); return; }
+    const actionEl = e.target.closest("[data-action]");
+    if (!actionEl || actionEl.disabled) return;
+    handleAction(actionEl.dataset.action, actionEl);
+  });
+  els.content.addEventListener("input", (e) => {
+    if (e.target && e.target.classList && e.target.classList.contains("note-input")) handleNoteInput(e.target);
+    if (e.target && e.target.id === "nickname-input") {
+      const chars = Array.from(e.target.value);
+      if (chars.length > NICKNAME_MAX) e.target.value = chars.slice(0, NICKNAME_MAX).join("");
+      syncNicknamePresetState(e.target.value.trim());
+    }
+  });
+  document.addEventListener("focusout", (e) => {
+    if (e.target && e.target.classList && e.target.classList.contains("note-input")) noteSession = null;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.target && e.target.id === "nickname-input" && e.key === "Enter" && !e.isComposing) {
+      e.preventDefault();
+      saveNicknameFromEditor();
+      return;
+    }
+    if (e.key === "Escape" && modalState) closeModal();
+    else if (e.key === "Escape" && ui.nicknameEdit) cancelNicknameEdit();
+  });
+  els.modalBackdrop.addEventListener("click", (e) => {
+    if (e.target === els.modalBackdrop) closeModal();
+  });
+  window.addEventListener("focus", refreshTodayIfNeeded);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshTodayIfNeeded();
+  });
+  setInterval(refreshTodayIfNeeded, 30000);
+
+  // ── Boot ───────────────────────────────────────────────────
+  renderAll();
+  if (currentView !== "today") setView(currentView);
+})();
+</script>
+</body>
+</html>
