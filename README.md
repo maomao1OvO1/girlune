@@ -10,7 +10,9 @@ Girlune 是一个为妈妈、也为每一个想把经期记得简单一点的人
 - 许可证：[MIT](LICENSE) © 2026 maomao1OvO1
 - 最新版本：**v0.2.2**（versionCode 5）
 
-![Girlune v0.2.2 默认主页：晚上好，___；右上角「改称呼」](preview-mobile.png)
+<p align="center">
+  <img src="icon.png" width="180" height="180" alt="Girlune 应用图标：粉色底、白色 Girlune 字标与月牙">
+</p>
 
 ## 目录
 
